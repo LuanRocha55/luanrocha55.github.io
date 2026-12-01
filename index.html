@@ -176,6 +176,7 @@
   }
   .feature p { margin: 0 0 16px; color: var(--ink-soft); }
   .stack { font-size: 15px; color: var(--ink); margin-bottom: 20px; }
+  .feature .private-note { font-size: 15px; color: var(--ink-soft); margin: 0; }
   .links { display: flex; flex-wrap: wrap; gap: 10px; }
   .btn {
     display: inline-block; text-decoration: none; font-size: 16px; font-weight: 600;
@@ -305,6 +306,16 @@
       </article>
 
       <article class="feature flip">
+        <figure><img src="assets/saac.webp" width="1400" height="914" alt="Tela do SAAC auditando um manual de teste: status Reprovado e lista de erros críticos com recomendações de correção" loading="lazy"></figure>
+        <div class="copy">
+          <h3>SAAC: auditoria de manuais didáticos</h3>
+          <p>Ferramenta interna que criei no meu setor. O conteudista envia o manual em Word e o sistema confere estrutura, formatação e tom de voz antes da revisão humana. Erros graves bloqueiam o envio; o resto vira alerta ou dica. A revisora recebe o relatório pronto e só aprova ou devolve.</p>
+          <div class="stack">Python, python-docx, Streamlit</div>
+          <p class="private-note">Uso interno: o código não é público.</p>
+        </div>
+      </article>
+
+      <article class="feature">
         <figure><img src="assets/planejador.webp" width="1400" height="875" alt="Tela do Planejador de Cômodos com a planta de um quarto, móveis coloridos e a árvore de camadas na lateral" loading="lazy"></figure>
         <div class="copy">
           <h3>Planejador de Cômodos</h3>
@@ -317,7 +328,7 @@
         </div>
       </article>
 
-      <article class="feature">
+      <article class="feature flip">
         <figure><img src="assets/league-assist.webp" width="1400" height="875" alt="Painel do League Assist com cronômetro da partida, desempenho do jogador, mortes dos inimigos por rota e timers de objetivos e feitiços" loading="lazy"></figure>
         <div class="copy">
           <h3>League Assist</h3>
@@ -330,7 +341,7 @@
         </div>
       </article>
 
-      <article class="feature flip">
+      <article class="feature">
         <figure><img src="assets/maresia.webp" width="1400" height="754" alt="Menu do jogo Maresia 97 sobre uma rua da cidade em 3D, com personagens e um carro vermelho" loading="lazy"></figure>
         <div class="copy">
           <h3>Maresia 97</h3>
@@ -343,7 +354,7 @@
         </div>
       </article>
 
-      <article class="feature">
+      <article class="feature flip">
         <figure><img src="assets/elfo.webp" width="1400" height="875" alt="Tela inicial do jogo Elfo: A Trilha Sombria, com o título em verde e os botões Iniciar Caçada e Configurações" loading="lazy"></figure>
         <div class="copy">
           <h3>Elfo: A Trilha Sombria</h3>
@@ -364,6 +375,11 @@
           <span class="name">FinRise<span class="private">Repositório privado. Mostro numa conversa.</span></span>
           <span class="what">App de finanças pessoais gamificado, com Open Finance, análise por IA e design system próprio com contraste medido.</span>
           <span class="tech">React, TypeScript, Supabase</span>
+        </li>
+        <li>
+          <span class="name"><a href="https://github.com/LuanRocha55/MyJarvis">MyJarvis</a></span>
+          <span class="what">Painel pessoal que junta num só lugar notícias do Vasco, a próxima partida da paiN Gaming, o preço de um jogo da lista de desejos e a meta de reserva financeira.</span>
+          <span class="tech">Python, Flask, APIs REST, scraping</span>
         </li>
         <li>
           <span class="name"><a href="https://github.com/praedecis-labs/blue-ember">Blue Ember</a></span>
