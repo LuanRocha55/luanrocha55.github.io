@@ -86,7 +86,15 @@
     position: absolute; inset: var(--pad);
     background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--baseline) * 3 - 1px), rgba(25, 169, 216, .16) calc(var(--baseline) * 3 - 1px) calc(var(--baseline) * 3));
   }
-  body.no-guides .guides { opacity: 0; }
+  /* Por padrão as guias aparecem só no topo e somem aos poucos.
+     O botão mostra as guias na página inteira, com a grade de linha de base. */
+  .guides {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 340px, transparent 820px);
+            mask-image: linear-gradient(to bottom, #000 0, #000 340px, transparent 820px);
+  }
+  .guides .base { opacity: 0; transition: opacity .35s ease; }
+  body.guides-full .guides { -webkit-mask-image: none; mask-image: none; }
+  body.guides-full .guides .base { opacity: 1; }
   @media (max-width: 700px) {
     .guides .cols { grid-template-columns: repeat(4, 1fr); }
     .guides .cols span:nth-child(n+5) { display: none; }
@@ -247,9 +255,9 @@
   <div class="wrap">
     <div class="bar">
       <span>Desenvolvedor front-end e designer UI/UX</span>
-      <button class="toggle" id="toggle" type="button" aria-pressed="true">
+      <button class="toggle" id="toggle" type="button" aria-pressed="false">
         <span class="swatch" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span id="toggle-label">Ocultar guias</span>
+        <span id="toggle-label">Mostrar guias</span>
       </button>
     </div>
 
@@ -386,16 +394,14 @@
   (function () {
     var btn = document.getElementById('toggle');
     var label = document.getElementById('toggle-label');
-    var hidden = false;
-    try { hidden = localStorage.getItem('guias') === 'off'; } catch (e) {}
+    var full = false;
     function apply() {
-      document.body.classList.toggle('no-guides', hidden);
-      btn.setAttribute('aria-pressed', String(!hidden));
-      label.textContent = hidden ? 'Mostrar guias' : 'Ocultar guias';
+      document.body.classList.toggle('guides-full', full);
+      btn.setAttribute('aria-pressed', String(full));
+      label.textContent = full ? 'Ocultar guias' : 'Mostrar guias';
     }
     btn.addEventListener('click', function () {
-      hidden = !hidden;
-      try { localStorage.setItem('guias', hidden ? 'off' : 'on'); } catch (e) {}
+      full = !full;
       apply();
     });
     apply();
