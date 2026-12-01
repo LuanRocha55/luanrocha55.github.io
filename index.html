@@ -1,66 +1,381 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Luan Rocha - Portfólio</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luan Rocha · Front-end e UI/UX</title>
+<meta name="description" content="Luan Rocha, desenvolvedor front-end e designer UI/UX em Fortaleza. Projetos em React, TypeScript, Three.js e design de interfaces.">
+<meta property="og:title" content="Luan Rocha · Front-end e UI/UX">
+<meta property="og:description" content="Do layout ao código. Projetos de interface, jogos no navegador e ferramentas web.">
+<meta property="og:image" content="https://luanrocha55.github.io/assets/planejador.webp">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face {
+    font-family: "Archivo";
+    src: url("assets/archivo.woff2") format("woff2");
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+    font-display: swap;
+  }
+  :root {
+    --pasteboard: #d7d9de;
+    --paper: #ffffff;
+    --ink: #1c1d22;
+    --ink-soft: #5b5e68;
+    --margin-guide: #e0338f;
+    --column-guide: #8b5cf6;
+    --baseline-guide: #19a9d8;
+    --line: #e3e4e8;
+    --pad: clamp(20px, 6vw, 88px);
+    --gap: clamp(16px, 2vw, 28px);
+    --baseline: 8px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--pasteboard);
+    color: var(--ink);
+    font-family: "Archivo", system-ui, sans-serif;
+    font-stretch: 100%;
+    font-size: 18px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--margin-guide); outline-offset: 3px; }
+
+  /* A página branca sobre a área de montagem, como no InDesign */
+  .page {
+    position: relative;
+    max-width: 1240px;
+    margin: clamp(24px, 5vw, 72px) auto;
+    background: var(--paper);
+    box-shadow: 4px 4px 0 rgba(28, 29, 34, .18);
+  }
+  @media (max-width: 700px) {
+    .page { margin: 12px; }
+  }
+
+  /* Marcas de corte nos cantos */
+  .crop { position: absolute; width: 28px; height: 28px; pointer-events: none; }
+  .crop::before, .crop::after { content: ""; position: absolute; background: var(--ink); }
+  .crop::before { width: 18px; height: 1px; }
+  .crop::after { width: 1px; height: 18px; }
+  .crop.tl { top: -28px; left: -28px; } .crop.tl::before { bottom: 0; left: 0; } .crop.tl::after { right: 0; top: 0; }
+  .crop.tr { top: -28px; right: -28px; } .crop.tr::before { bottom: 0; right: 0; } .crop.tr::after { left: 0; top: 0; }
+  .crop.bl { bottom: -28px; left: -28px; } .crop.bl::before { top: 0; left: 0; } .crop.bl::after { right: 0; bottom: 0; }
+  .crop.br { bottom: -28px; right: -28px; } .crop.br::before { top: 0; right: 0; } .crop.br::after { left: 0; bottom: 0; }
+  @media (max-width: 1340px) { .crop { display: none; } }
+
+  /* Guias de layout: margem, colunas e grade de linha de base */
+  .guides {
+    position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    transition: opacity .35s ease;
+  }
+  .guides .margin {
+    position: absolute; inset: var(--pad);
+    border: 1px solid var(--margin-guide);
+  }
+  .guides .cols {
+    position: absolute; inset: var(--pad);
+    display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap);
+  }
+  .guides .cols span { border-left: 1px solid var(--column-guide); border-right: 1px solid var(--column-guide); opacity: .3; }
+  .guides .base {
+    position: absolute; inset: var(--pad);
+    background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--baseline) * 3 - 1px), rgba(25, 169, 216, .16) calc(var(--baseline) * 3 - 1px) calc(var(--baseline) * 3));
+  }
+  body.no-guides .guides { opacity: 0; }
+  @media (max-width: 700px) {
+    .guides .cols { grid-template-columns: repeat(4, 1fr); }
+    .guides .cols span:nth-child(n+5) { display: none; }
+  }
+
+  .wrap { position: relative; z-index: 3; padding: var(--pad); }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); }
+
+  /* Topo */
+  .bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    font-size: 15px; color: var(--ink-soft);
+    margin-bottom: clamp(56px, 10vw, 136px);
+  }
+  .toggle {
+    font: inherit; color: var(--ink);
+    background: var(--paper); border: 1px solid var(--ink); border-radius: 999px;
+    padding: 6px 14px 6px 10px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .toggle .swatch { display: inline-flex; gap: 2px; }
+  .toggle .swatch i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+  .toggle .swatch i:nth-child(1) { background: var(--margin-guide); }
+  .toggle .swatch i:nth-child(2) { background: var(--column-guide); }
+  .toggle .swatch i:nth-child(3) { background: var(--baseline-guide); }
+  .toggle:hover { background: var(--ink); color: var(--paper); }
+
+  /* Hero */
+  h1 {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-stretch: 125%;
+    font-weight: 850;
+    font-size: clamp(64px, 15.5vw, 212px);
+    line-height: .86;
+    letter-spacing: -.035em;
+  }
+  h1 span { display: block; }
+  h1 span:last-child { padding-left: 1.05em; }
+  .lede {
+    grid-column: 7 / -1;
+    margin: clamp(32px, 5vw, 64px) 0 0;
+    font-size: clamp(20px, 2vw, 25px);
+    line-height: 1.4;
+    max-width: 30ch;
+  }
+  .meta {
+    grid-column: 1 / 7;
+    margin: clamp(32px, 5vw, 64px) 0 0;
+    align-self: end;
+    font-size: 15px; color: var(--ink-soft);
+  }
+  .meta p { margin: 0; }
+
+  /* Seções */
+  section { margin-top: clamp(96px, 14vw, 176px); }
+  h2 {
+    grid-column: 1 / -1;
+    margin: 0 0 clamp(32px, 4vw, 48px);
+    font-stretch: 125%;
+    font-weight: 800;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1;
+    letter-spacing: -.02em;
+  }
+
+  /* Projetos com imagem: o quadro ocupa 8 colunas, o texto 4 */
+  .feature { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); align-items: start; }
+  .feature + .feature { margin-top: clamp(64px, 8vw, 112px); }
+  .feature figure { grid-column: 1 / 9; margin: 0; }
+  .feature figure img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); }
+  .feature.flip figure { grid-column: 5 / -1; grid-row: 1; }
+  .feature.flip .copy { grid-column: 1 / 5; grid-row: 1; }
+  .feature .copy { grid-column: 9 / -1; }
+  .feature h3 {
+    margin: 0 0 12px;
+    font-stretch: 112%;
+    font-weight: 750; font-size: 30px; line-height: 1.1;
+  }
+  .feature p { margin: 0 0 16px; color: var(--ink-soft); }
+  .stack { font-size: 15px; color: var(--ink); margin-bottom: 20px; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-block; text-decoration: none; font-size: 16px; font-weight: 600;
+    padding: 9px 16px; border: 1px solid var(--ink); border-radius: 999px;
+  }
+  .btn.solid { background: var(--ink); color: var(--paper); }
+  .btn:hover { background: var(--margin-guide); border-color: var(--margin-guide); color: #fff; }
+
+  /* Lista tipográfica de outros projetos */
+  .list { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+  .list li {
+    display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap);
+    padding: 22px 0; border-bottom: 1px solid var(--line); align-items: baseline;
+  }
+  .list .name { grid-column: 1 / 5; font-stretch: 112%; font-weight: 750; font-size: 24px; line-height: 1.15; }
+  .list .name a { text-decoration: none; }
+  .list .name a:hover { color: var(--margin-guide); }
+  .list .what { grid-column: 5 / 10; color: var(--ink-soft); }
+  .list .tech { grid-column: 10 / -1; font-size: 15px; text-align: right; }
+  .private { display: block; font-size: 14px; font-weight: 500; font-stretch: 100%; color: var(--ink-soft); margin-top: 4px; }
+
+  /* Sobre e contato */
+  .about { grid-column: 1 / 8; }
+  .about p { margin: 0 0 20px; max-width: 58ch; }
+  .skills { grid-column: 9 / -1; }
+  .skills dl { margin: 0; }
+  .skills dt { font-weight: 700; margin-top: 16px; }
+  .skills dt:first-child { margin-top: 0; }
+  .skills dd { margin: 2px 0 0; color: var(--ink-soft); }
+
+  .contact h2 { margin-bottom: 24px; }
+  .mail {
+    grid-column: 1 / -1;
+    font-stretch: 115%; font-weight: 750;
+    font-size: clamp(28px, 5.4vw, 72px); line-height: 1.05; letter-spacing: -.02em;
+    text-decoration: none; word-break: break-word;
+    border-bottom: 3px solid var(--ink); justify-self: start;
+  }
+  .mail:hover { color: var(--margin-guide); border-color: var(--margin-guide); }
+  .social { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; margin-top: 32px; }
+
+  footer {
+    margin-top: clamp(96px, 12vw, 160px);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    font-size: 14px; color: var(--ink-soft);
+  }
+
+  @media (max-width: 900px) {
+    .lede { grid-column: 1 / -1; }
+    .meta { grid-column: 1 / -1; order: 3; }
+    .feature figure, .feature.flip figure { grid-column: 1 / -1; grid-row: auto; }
+    .feature .copy, .feature.flip .copy { grid-column: 1 / -1; grid-row: auto; margin-top: 20px; }
+    .list .name { grid-column: 1 / -1; }
+    .list .what { grid-column: 1 / -1; margin-top: 6px; }
+    .list .tech { grid-column: 1 / -1; text-align: left; margin-top: 6px; }
+    .about, .skills { grid-column: 1 / -1; }
+    .skills { margin-top: 24px; }
+  }
+  @media (max-width: 700px) {
+    h1 span:last-child { padding-left: .6em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .guides { transition: none; }
+  }
+</style>
 </head>
-<body class="bg-gray-900 text-white font-sans">
-  <header class="bg-gray-800 p-6 shadow-md">
-    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between">
-      <h1 class="text-3xl font-bold text-cyan-400">Luan Rocha</h1>
-      <nav class="mt-4 sm:mt-0 space-x-4">
-        <a href="#sobre" class="hover:text-cyan-300">Sobre</a>
-        <a href="#projetos" class="hover:text-cyan-300">Projetos</a>
-        <a href="#contato" class="hover:text-cyan-300">Contato</a>
-      </nav>
+<body>
+<div class="page">
+  <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+  <div class="guides" aria-hidden="true">
+    <div class="base"></div>
+    <div class="cols"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="margin"></div>
+  </div>
+
+  <div class="wrap">
+    <div class="bar">
+      <span>Desenvolvedor front-end e designer UI/UX</span>
+      <button class="toggle" id="toggle" type="button" aria-pressed="true">
+        <span class="swatch" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="toggle-label">Ocultar guias</span>
+      </button>
     </div>
-  </header>
 
-  <main class="max-w-4xl mx-auto px-4 py-10">
-    <section id="sobre" class="mb-16">
-      <h2 class="text-2xl font-bold mb-4 text-cyan-400">Sobre Mim</h2>
-      <p class="text-gray-300 leading-relaxed">
-        Sou desenvolvedor front-end com foco em React, Firebase e aplicações educacionais.
-        Atuo na criação de sistemas para EAD, automações em Moodle, dashboards interativos e uso de IA no suporte à aprendizagem.
-      </p>
+    <header class="grid">
+      <h1><span>Luan</span><span>Rocha</span></h1>
+      <div class="meta">
+        <p>Fortaleza, Ceará</p>
+        <p>Engenharia de Software · Design Gráfico</p>
+      </div>
+      <p class="lede">Passei anos diagramando páginas. Hoje construo interfaces: do grid e do design system até o código em React e TypeScript.</p>
+    </header>
+
+    <section id="projetos" class="grid" aria-labelledby="t-projetos">
+      <h2 id="t-projetos">Projetos</h2>
+
+      <article class="feature">
+        <figure><img src="assets/planejador.webp" width="1400" height="875" alt="Tela do Planejador de Cômodos com a planta de um quarto, móveis coloridos e a árvore de camadas na lateral" loading="lazy"></figure>
+        <div class="copy">
+          <h3>Planejador de Cômodos</h3>
+          <p>Monte a planta de um cômodo e organize os móveis com medidas reais. Arrasta, gira, encaixa na parede, avisa quando algo bloqueia a porta e exporta em PNG.</p>
+          <div class="stack">JavaScript, Tailwind CSS, Canvas</div>
+          <div class="links">
+            <a class="btn solid" href="https://luanrocha55.github.io/planejador-de-comodos/">Abrir o app</a>
+            <a class="btn" href="https://github.com/LuanRocha55/planejador-de-comodos">Ver código</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="feature flip">
+        <figure><img src="assets/maresia.webp" width="1400" height="754" alt="Menu do jogo Maresia 97 sobre uma rua da cidade em 3D, com personagens e um carro vermelho" loading="lazy"></figure>
+        <div class="copy">
+          <h3>Maresia 97</h3>
+          <p>Jogo de mundo aberto no navegador, numa cidade fictícia dos anos 90. Gráficos 3D e um modo clássico em 2D, som gerado por código e nenhuma dependência.</p>
+          <div class="stack">JavaScript, Three.js, Web Audio</div>
+          <div class="links">
+            <a class="btn solid" href="https://luanrocha55.github.io/maresia-97/">Jogar</a>
+            <a class="btn" href="https://github.com/LuanRocha55/maresia-97">Ver código</a>
+          </div>
+        </div>
+      </article>
     </section>
 
-    
-<section id="projetos" class="mb-16">
-  <h2 class="text-2xl font-bold mb-4 text-cyan-400">Projetos</h2>
-  <ul class="space-y-6 text-gray-300">
-    <li class="bg-gray-800 p-4 rounded-lg shadow">
-      <h3 class="text-xl font-semibold">Painel de Controle Financeiro com IA</h3>
-      <p>Aplicação em React com Firebase Firestore que permite controle de orçamento mensal, registro de transações, visualização de gráficos e análise com inteligência artificial (Gemini). O sistema permite alternância entre dados e apresenta sugestões automáticas de economia com base no comportamento de gastos.</p>
-    </li>
-    <li class="bg-gray-800 p-4 rounded-lg shadow">
-      <h3 class="text-xl font-semibold">Calendário Acadêmico Interativo</h3>
-      <p>Ferramenta HTML/CSS/JS adaptada para ambientes Moodle, com visual moderno (usando Tailwind), interação responsiva, impressão otimizada e destaque de datas acadêmicas importantes. Ideal para instituições de ensino com múltiplas entradas de turmas.</p>
-    </li>
-    <li class="bg-gray-800 p-4 rounded-lg shadow">
-      <h3 class="text-xl font-semibold">Automação de Criação de Salas no Moodle</h3>
-      <p>Bot em Python com Pandas e Selenium que importa planilhas com disciplinas e gera automaticamente salas virtuais no Moodle. Ferramenta usada para escalar operações de EAD com economia de tempo e redução de erros manuais.</p>
-    </li>
-    <li class="bg-gray-800 p-4 rounded-lg shadow">
-      <h3 class="text-xl font-semibold">Dashboards com Power BI integrando Planilhas de Ponto</h3>
-      <p>Relatórios automatizados que cruzam justificativas e batidas de ponto em Excel para geração de indicadores visuais de produtividade e gestão de horas extras, focado em ambientes administrativos educacionais.</p>
-    </li>
-  </ul>
-</section>
-
-
-    <section id="contato">
-      <h2 class="text-2xl font-bold mb-4 text-cyan-400">Contatos</h2>
-      <p>Email: <a href="mailto:luharocha55@gmail.com" class="text-cyan-300 hover:underline">luharocha55@gmail.com</a></p>
-      <p>GitHub: <a href="https://github.com/LuanRocha55" target="_blank" class="text-cyan-300 hover:underline">github.com/LuanRocha55</a></p>
+    <section class="grid" aria-labelledby="t-mais">
+      <h2 id="t-mais">Mais trabalhos</h2>
+      <ul class="list">
+        <li>
+          <span class="name">FinRise<span class="private">Repositório privado. Mostro numa conversa.</span></span>
+          <span class="what">App de finanças pessoais gamificado, com Open Finance, análise por IA e design system próprio com contraste medido.</span>
+          <span class="tech">React, TypeScript, Supabase</span>
+        </li>
+        <li>
+          <span class="name"><a href="https://github.com/LuanRocha55/Fut_Dashboard">FutDashboard</a></span>
+          <span class="what">Simulador de técnico de futebol com mais de 750 times, motor de partidas e narração lance a lance.</span>
+          <span class="tech">JavaScript, IndexedDB</span>
+        </li>
+        <li>
+          <span class="name"><a href="https://github.com/LuanRocha55/elfo-trilha-sombria">Elfo: A Trilha Sombria</a></span>
+          <span class="what">Jogo 3D em primeira pessoa no navegador, com história, furtividade, arco e luta contra chefe.</span>
+          <span class="tech">JavaScript, Three.js</span>
+        </li>
+        <li>
+          <span class="name"><a href="https://github.com/LuanRocha55/league-assist">League Assist</a></span>
+          <span class="what">Overlay para League of Legends com timers de objetivos, feitiços e builds rápidas.</span>
+          <span class="tech">React, TypeScript, Electron</span>
+        </li>
+        <li>
+          <span class="name"><a href="https://github.com/praedecis-labs/blue-ember">Blue Ember</a></span>
+          <span class="what">Projeto da equipe Stellar Hub no NASA Space Apps Challenge 2026, em Fortaleza.</span>
+          <span class="tech">React, TypeScript, ASP.NET Core</span>
+        </li>
+      </ul>
     </section>
-  </main>
 
-  <footer class="bg-gray-800 text-center p-4 text-sm text-gray-400">
-    © 2025 Luan Rocha. Todos os direitos reservados.
-  </footer>
+    <section class="grid" aria-labelledby="t-sobre">
+      <h2 id="t-sobre">Sobre</h2>
+      <div class="about">
+        <p>Sou formado em Design Gráfico e estou cursando Engenharia de Software na UniAteneu. Trabalho com diagramação de materiais de educação a distância e, no caminho, comecei a criar as ferramentas que o setor usa: auditoria automática de documentos, scripts para o InDesign e painéis internos.</p>
+        <p>Foi assim que cheguei ao front-end. Gosto de interfaces que funcionam bem e que parecem pensadas, com hierarquia clara, contraste acessível e consistência de ponta a ponta.</p>
+      </div>
+      <div class="skills">
+        <dl>
+          <dt>Front-end</dt>
+          <dd>React, TypeScript, JavaScript, HTML, CSS, Tailwind CSS, shadcn/ui, Vite, Three.js</dd>
+          <dt>Back-end e dados</dt>
+          <dd>Supabase, Python, Flask, SQL</dd>
+          <dt>Design</dt>
+          <dd>Design systems, Figma, Photoshop, Illustrator, InDesign</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="grid contact" aria-labelledby="t-contato">
+      <h2 id="t-contato">Vamos conversar</h2>
+      <a class="mail" href="mailto:luan_rocha55@hotmail.com">luan_rocha55@hotmail.com</a>
+      <div class="social">
+        <a class="btn" href="https://www.linkedin.com/in/luan-rocha-917415235/">LinkedIn</a>
+        <a class="btn" href="https://github.com/LuanRocha55">GitHub</a>
+        <a class="btn" href="https://www.behance.net/luanrocha19">Behance</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>Luan Rocha, 2026</span>
+      <span>Site feito à mão em HTML e CSS, com Archivo</span>
+    </footer>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var btn = document.getElementById('toggle');
+    var label = document.getElementById('toggle-label');
+    var hidden = false;
+    try { hidden = localStorage.getItem('guias') === 'off'; } catch (e) {}
+    function apply() {
+      document.body.classList.toggle('no-guides', hidden);
+      btn.setAttribute('aria-pressed', String(!hidden));
+      label.textContent = hidden ? 'Mostrar guias' : 'Ocultar guias';
+    }
+    btn.addEventListener('click', function () {
+      hidden = !hidden;
+      try { localStorage.setItem('guias', hidden ? 'off' : 'on'); } catch (e) {}
+      apply();
+    });
+    apply();
+  })();
+</script>
 </body>
 </html>
