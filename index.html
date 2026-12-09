@@ -268,9 +268,65 @@
   @media (max-width: 700px) {
     h1 span:last-child { padding-left: .6em; }
   }
+
+  /* Movimento natural: entradas suaves, respostas ao passar o mouse
+     e revelação ao rolar, sempre com desaceleração orgânica. */
+  body, .page, .toggle, .btn {
+    transition: background-color .45s ease, color .45s ease, border-color .45s ease;
+  }
+  .bar { animation: surgir .8s cubic-bezier(.22, 1, .36, 1) both; }
+  h1 span { animation: subir 1s cubic-bezier(.22, 1, .36, 1) both; }
+  h1 span:last-child { animation-delay: .12s; }
+  .lede { animation: subir .9s cubic-bezier(.22, 1, .36, 1) .28s both; }
+  .meta { animation: subir .9s cubic-bezier(.22, 1, .36, 1) .4s both; }
+  @keyframes subir {
+    from { opacity: 0; transform: translateY(36px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes surgir {
+    from { opacity: 0; transform: translateY(-14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Revelação ao rolar: a classe só entra via JavaScript,
+     então sem JavaScript o conteúdo continua visível. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(34px);
+    transition: opacity .85s ease, transform .85s cubic-bezier(.22, 1, .36, 1);
+    transition-delay: var(--atraso, 0s);
+    will-change: opacity, transform;
+  }
+  .reveal.visivel { opacity: 1; transform: translateY(0); }
+
+  .feature figure { overflow: hidden; }
+  .feature figure img {
+    transition: transform .7s cubic-bezier(.22, 1, .36, 1), box-shadow .7s ease;
+  }
+  .feature:hover figure img {
+    transform: scale(1.025);
+    box-shadow: 6px 6px 0 var(--page-shadow);
+  }
+  .btn, .toggle {
+    transition: background-color .3s ease, color .3s ease, border-color .3s ease,
+                transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease;
+  }
+  .btn:hover, .toggle:hover {
+    transform: translateY(-2px);
+    box-shadow: 3px 3px 0 var(--page-shadow);
+  }
+  .btn:active, .toggle:active { transform: translateY(0); box-shadow: none; }
+  .list li { transition: padding-left .35s cubic-bezier(.22, 1, .36, 1); }
+  .list li:hover { padding-left: 14px; }
+  .list .name a, .mail { transition: color .3s ease, border-color .3s ease; }
+
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .guides { transition: none; }
+    .bar, h1 span, .lede, .meta { animation: none; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .feature figure img, .btn, .toggle, .list li { transition: none; }
+    .feature:hover figure img, .btn:hover, .toggle:hover { transform: none; }
   }
 </style>
 </head>
@@ -500,6 +556,25 @@
       applyTheme();
     });
     applyTheme();
+
+    /* Revelação suave dos blocos conforme entram na tela */
+    var reduzido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduzido && 'IntersectionObserver' in window) {
+      var alvos = document.querySelectorAll('section > h2, .feature, .list li, .about, .skills, .contact .mail, .social, footer');
+      alvos.forEach(function (el, i) {
+        el.classList.add('reveal');
+        el.style.setProperty('--atraso', (Math.min(i % 4, 3) * 0.07) + 's');
+      });
+      var observador = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (entrada) {
+          if (entrada.isIntersecting) {
+            entrada.target.classList.add('visivel');
+            observador.unobserve(entrada.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+      alvos.forEach(function (el) { observador.observe(el); });
+    }
   })();
 </script>
 </body>
