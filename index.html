@@ -267,6 +267,17 @@
   .timeline .when { font-weight: 750; font-stretch: 112%; }
   .timeline .what-t { color: var(--ink-soft); }
   .timeline .what-t strong { color: var(--ink); }
+  /* Leva 2: cases e serviços */
+  .case { margin: 0 0 18px; }
+  .case div { margin-bottom: 14px; }
+  .case dt { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--margin-guide); font-weight: 700; margin-bottom: 4px; }
+  .case dd { margin: 0; color: var(--ink-soft); }
+  .services-intro { grid-column: 1 / -1; margin: 0 0 8px; font-size: clamp(19px, 2vw, 24px); font-weight: 650; }
+  .services { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+  .services li { padding: 20px 0; border-bottom: 1px solid var(--line); color: var(--ink-soft); font-size: clamp(18px, 2vw, 22px); transition: padding-left .35s cubic-bezier(.22, 1, .36, 1); }
+  .services li:hover { padding-left: 14px; color: var(--ink); }
+  .services-note { grid-column: 1 / -1; margin: 24px 0 20px; color: var(--ink-soft); max-width: 58ch; }
+  .services-cta { grid-column: 1 / -1; }
   .availability { grid-column: 1 / -1; margin: 0 0 28px; font-size: clamp(19px, 2vw, 24px); max-width: 52ch; }
   @media (max-width: 900px) {
     .hero-actions { grid-column: 1 / -1; }
@@ -354,7 +365,7 @@
     .guides { transition: none; }
     .bar, h1 span, .lede, .meta, .hero-photo, .hero-actions, .hero-links { animation: none; }
     .reveal { opacity: 1; transform: none; transition: none; }
-    .feature figure img, .btn, .toggle, .list li { transition: none; }
+    .feature figure img, .btn, .toggle, .list li, .services li { transition: none; }
     .feature:hover figure img, .btn:hover, .toggle:hover { transform: none; }
   }
 </style>
@@ -468,9 +479,12 @@
         <figure><img src="assets/thove-studio.webp" width="1440" height="900" alt="Visão geral do Thove Studio: as quatro unidades de um material com leitor web e e-book PDF aprovados, audiobook, podcast e videoaula, e o próximo passo ao lado" loading="lazy"></figure>
         <div class="copy">
           <h3>Thove Studio</h3>
-          <p>Estúdio de produção editorial. Você envia o manual em Word e sai com um e-book em PDF diagramado, um leitor web interativo e o pacote SCORM pronto para o Moodle. No caminho, dá para conferir e corrigir o conteúdo, escolher cores e fontes e aprovar cada arquivo antes da entrega. Também gera audiobook, podcast e videoaula a partir do mesmo material.</p>
+          <dl class="case">
+            <div><dt>Problema</dt><dd>Transformar o manual em Word do conteudista em material de EAD pronto (PDF diagramado, leitor web e SCORM pro Moodle) sem refazer tudo à mão a cada formato.</dd></div>
+            <div><dt>O que construí</dt><dd>Um estúdio de produção editorial com um ciclo por formato — gerar, conferir, aprovar, entregar. A IA propõe (roteiro, narração), a pessoa revisa e aprova antes de qualquer arquivo sair. Do mesmo material saem também audiobook, podcast e videoaula.</dd></div>
+            <div><dt>Estado</dt><dd>Projeto próprio em desenvolvimento, código privado; demonstração numa conversa.</dd></div>
+          </dl>
           <div class="stack">Python, FastAPI, JavaScript, C++</div>
-          <p class="private-note">Projeto próprio em desenvolvimento: código privado, demonstração numa conversa.</p>
         </div>
       </article>
 
@@ -478,7 +492,11 @@
         <figure><img src="assets/futdashboard.webp" width="1400" height="875" alt="Prancheta tática do Corner Tactical Manager com o Manchester City escalado no 4-3-3, radar de atributos do time e banco de reservas" loading="lazy"></figure>
         <div class="copy">
           <h3>Corner Tactical Manager</h3>
-          <p>Jogo de gerenciamento de futebol no estilo Brasfoot, com mais de 750 times reais. Monte a escalação na prancheta, cuide de treinos, mercado e finanças, e jogue a temporada com narração lance a lance.</p>
+          <dl class="case">
+            <div><dt>Problema</dt><dd>Um manager de futebol estilo Brasfoot que rode no navegador, sem instalar nada, e continue interessante depois da primeira temporada.</dd></div>
+            <div><dt>O que construí</dt><dd>Jogo completo com mais de 750 times reais, escalação na prancheta tática, treinos, mercado, finanças, confiança de diretoria e torcida e narração lance a lance. Carreira com seed: a mesma seed gera a mesma carreira.</dd></div>
+            <div><dt>Estado</dt><dd>Publicado e jogável no navegador, em evolução contínua (versão 3.8.x).</dd></div>
+          </dl>
           <div class="stack">JavaScript, Electron, IndexedDB</div>
           <div class="links">
             <a class="btn solid" href="https://luanrocha55.github.io/corner-tactical-manager/">Abrir o jogo</a>
@@ -514,7 +532,11 @@
         <figure><img src="assets/league-assist.webp" width="1400" height="875" alt="Painel do League Assist com relógio da partida, placar, mortes inimigas por rota, renascimento do Dragão, feitiços com ícones e a consulta da campeã Ahri" loading="lazy"></figure>
         <div class="copy">
           <h3>League Assist</h3>
-          <p>Painel para usar ao lado de uma partida de League of Legends, controlado por atalhos: renascimento de Dragão e Barão, feitiços do adversário, placar e recargas de qualquer campeão com dados oficiais da Riot.</p>
+          <dl class="case">
+            <div><dt>Problema</dt><dd>Durante a partida de League of Legends, acompanhar recargas e objetivos sem tirar a mão do teclado nem perder o lance.</dd></div>
+            <div><dt>O que construí</dt><dd>Painel controlado por atalhos com renascimento de Dragão e Barão, feitiços do adversário, placar e recargas de qualquer campeão, com dados oficiais da Riot.</dd></div>
+            <div><dt>Estado</dt><dd>Publicado, código aberto no GitHub.</dd></div>
+          </dl>
           <div class="stack">React, TypeScript, Tailwind CSS, Electron</div>
           <div class="links">
             <a class="btn solid" href="https://luanrocha55.github.io/league-assist/">Abrir o app</a>
@@ -600,6 +622,19 @@
       </ol>
     </section>
 
+    <section class="grid" aria-labelledby="t-servicos">
+      <h2 id="t-servicos">Serviços / freela</h2>
+      <p class="services-intro">Posso ajudar com:</p>
+      <ul class="services">
+        <li>Sites e landing pages (React/TypeScript ou HTML/CSS, responsivos)</li>
+        <li>Ajustes e manutenção em WordPress/Elementor</li>
+        <li>Interfaces e protótipos no Figma, design systems</li>
+        <li>Material gráfico e editorial (identidade, capas, diagramação)</li>
+      </ul>
+      <p class="services-note">Sem preço fechado no site: orçamento depois de entender o escopo.</p>
+      <div class="services-cta"><a class="btn solid" href="mailto:luan_rocha55@hotmail.com">Me conta o que tu precisa</a></div>
+    </section>
+
     <section id="contato" class="grid contact" aria-labelledby="t-contato">
       <h2 id="t-contato">Vamos conversar</h2>
       <p class="availability">Estou aberto a vaga de desenvolvedor front-end ou designer UI/UX e a freelas selecionados. O caminho mais rápido é o e-mail:</p>
@@ -654,7 +689,7 @@
     /* Revelação suave dos blocos conforme entram na tela */
     var reduzido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!reduzido && 'IntersectionObserver' in window) {
-      var alvos = document.querySelectorAll('section > h2, .proofs li, .area, .feature, .list li, .about, .skills, .timeline li, .availability, .contact .mail, .social, footer');
+      var alvos = document.querySelectorAll('section > h2, .proofs li, .area, .feature, .list li, .about, .skills, .timeline li, .services-intro, .services li, .services-note, .services-cta, .availability, .contact .mail, .social, footer');
       alvos.forEach(function (el, i) {
         el.classList.add('reveal');
         el.style.setProperty('--atraso', (Math.min(i % 4, 3) * 0.07) + 's');
