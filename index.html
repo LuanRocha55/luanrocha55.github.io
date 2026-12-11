@@ -249,6 +249,7 @@
   .social { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; margin-top: 32px; }
 
   /* Leva 1: apresentação pessoal */
+  .hero-photo { width: clamp(104px, 12vw, 148px); height: clamp(104px, 12vw, 148px); object-fit: cover; border-radius: 50%; border: 2px solid var(--ink); outline: 1px solid var(--margin-guide); outline-offset: 5px; display: block; margin-bottom: 20px; animation: subir .9s cubic-bezier(.22, 1, .36, 1) .4s both; }
   .hero-actions { grid-column: 7 / -1; display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; animation: subir .9s cubic-bezier(.22, 1, .36, 1) .52s both; }
   .hero-links { grid-column: 1 / -1; display: flex; gap: 18px; flex-wrap: wrap; margin-top: 28px; font-size: 15px; color: var(--ink-soft); animation: subir .9s cubic-bezier(.22, 1, .36, 1) .62s both; }
   .hero-links a { text-decoration: none; border-bottom: 1px solid var(--line); }
@@ -351,7 +352,7 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .guides { transition: none; }
-    .bar, h1 span, .lede, .meta, .hero-actions, .hero-links { animation: none; }
+    .bar, h1 span, .lede, .meta, .hero-photo, .hero-actions, .hero-links { animation: none; }
     .reveal { opacity: 1; transform: none; transition: none; }
     .feature figure img, .btn, .toggle, .list li { transition: none; }
     .feature:hover figure img, .btn:hover, .toggle:hover { transform: none; }
@@ -388,6 +389,7 @@
     <header class="grid">
       <h1><span>Luan</span><span>Rocha</span></h1>
       <div class="meta">
+        <img class="hero-photo" src="https://github.com/LuanRocha55.png?size=400" alt="Foto de Luan Rocha" width="400" height="400">
         <p>Fortaleza, CE</p>
         <p>UniAteneu (Núcleo de EAD) desde 2023</p>
         <p>Engenharia de Software em andamento</p>
