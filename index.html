@@ -248,6 +248,34 @@
   .mail:hover { color: var(--margin-guide); border-color: var(--margin-guide); }
   .social { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; margin-top: 32px; }
 
+  /* Leva 1: apresentação pessoal */
+  .hero-actions { grid-column: 7 / -1; display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; animation: subir .9s cubic-bezier(.22, 1, .36, 1) .52s both; }
+  .hero-links { grid-column: 1 / -1; display: flex; gap: 18px; flex-wrap: wrap; margin-top: 28px; font-size: 15px; color: var(--ink-soft); animation: subir .9s cubic-bezier(.22, 1, .36, 1) .62s both; }
+  .hero-links a { text-decoration: none; border-bottom: 1px solid var(--line); }
+  .hero-links a:hover { color: var(--margin-guide); border-color: var(--margin-guide); }
+  .proofs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); margin: 0; padding: 28px 0 0; list-style: none; border-top: 2px solid var(--ink); }
+  .proofs li { color: var(--ink-soft); font-size: 16px; }
+  .proofs strong { display: block; color: var(--ink); font-stretch: 115%; font-weight: 800; font-size: 22px; line-height: 1.15; margin-bottom: 6px; }
+  .areas { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap); }
+  .area { border: 1px solid var(--ink); padding: clamp(20px, 3vw, 32px); background: var(--paper); }
+  .area h3 { margin: 0 0 10px; font-stretch: 112%; font-weight: 750; font-size: 24px; line-height: 1.15; }
+  .area p { margin: 0; color: var(--ink-soft); }
+  .area .tag { display: block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--margin-guide); font-weight: 700; margin-bottom: 14px; }
+  .timeline { grid-column: 1 / 9; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+  .timeline li { display: grid; grid-template-columns: 180px 1fr; gap: var(--gap); padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .timeline .when { font-weight: 750; font-stretch: 112%; }
+  .timeline .what-t { color: var(--ink-soft); }
+  .timeline .what-t strong { color: var(--ink); }
+  .availability { grid-column: 1 / -1; margin: 0 0 28px; font-size: clamp(19px, 2vw, 24px); max-width: 52ch; }
+  @media (max-width: 900px) {
+    .hero-actions { grid-column: 1 / -1; }
+    .proofs { grid-template-columns: repeat(2, 1fr); }
+    .areas { grid-template-columns: 1fr; }
+    .timeline { grid-column: 1 / -1; }
+    .timeline li { grid-template-columns: 1fr; gap: 4px; }
+  }
+  @media (max-width: 520px) { .proofs { grid-template-columns: 1fr; } }
+
   footer {
     margin-top: clamp(96px, 12vw, 160px);
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
@@ -323,7 +351,7 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .guides { transition: none; }
-    .bar, h1 span, .lede, .meta { animation: none; }
+    .bar, h1 span, .lede, .meta, .hero-actions, .hero-links { animation: none; }
     .reveal { opacity: 1; transform: none; transition: none; }
     .feature figure img, .btn, .toggle, .list li { transition: none; }
     .feature:hover figure img, .btn:hover, .toggle:hover { transform: none; }
@@ -360,11 +388,32 @@
     <header class="grid">
       <h1><span>Luan</span><span>Rocha</span></h1>
       <div class="meta">
-        <p>Fortaleza, Ceará</p>
-        <p>Engenharia de Software · Design Gráfico</p>
+        <p>Fortaleza, CE</p>
+        <p>UniAteneu (Núcleo de EAD) desde 2023</p>
+        <p>Engenharia de Software em andamento</p>
       </div>
-      <p class="lede">Passei anos diagramando páginas. Hoje construo interfaces: do grid e do design system até o código em React, TypeScript e Angular.</p>
+      <p class="lede">Desenvolvedor front-end e designer UI/UX. Do layout ao código, com vivência em educação e ferramentas com IA.</p>
+      <div class="hero-actions">
+        <a class="btn solid" href="#projetos">Ver projetos</a>
+        <a class="btn" href="#contato">Falar comigo</a>
+      </div>
+      <nav class="hero-links" aria-label="Perfis e currículo">
+        <a href="https://github.com/LuanRocha55">GitHub</a>
+        <a href="https://www.linkedin.com/in/luanrocha55/">LinkedIn</a>
+        <a href="https://www.instagram.com/luanrocha.dev/">Instagram @luanrocha.dev</a>
+        <a href="https://www.behance.net/luanrocha19">Behance</a>
+        <a href="curriculo.pdf" download="Luan-Rocha-Curriculo.pdf">Currículo (PDF)</a>
+      </nav>
     </header>
+
+    <section class="grid" aria-label="Provas rápidas">
+      <ul class="proofs">
+        <li><strong>Desde 2023</strong>Diagramando e automatizando a produção editorial no Núcleo de EAD da UniAteneu.</li>
+        <li><strong>Projetos no ar</strong>Corner, League Assist, Elfo, Maresia 97 e Esquadro, publicados e jogáveis no navegador.</li>
+        <li><strong>Design + código</strong>Formado em Design Gráfico e cursando Engenharia de Software (5º semestre).</li>
+        <li><strong>Ferramentas próprias</strong>Prumo, de auditoria de manuais, e Thove Studio, de produção editorial com IA.</li>
+      </ul>
+    </section>
 
     <section class="grid" aria-labelledby="t-sobre">
       <h2 id="t-sobre">Sobre</h2>
@@ -375,12 +424,38 @@
       <div class="skills">
         <dl>
           <dt>Front-end</dt>
-          <dd>React, Angular, TypeScript, JavaScript, HTML, CSS, Tailwind CSS, shadcn/ui, Vite, Three.js</dd>
+          <dd>React, TypeScript, JavaScript, HTML, CSS, Tailwind CSS, shadcn/ui, Vite, Three.js. Angular e Next.js em aprendizado.</dd>
           <dt>Back-end e dados</dt>
           <dd>Supabase, Python, Flask, SQL</dd>
           <dt>Design</dt>
           <dd>Design systems, Figma, Photoshop, Illustrator, InDesign</dd>
         </dl>
+      </div>
+    </section>
+
+    <section class="grid" aria-labelledby="t-areas">
+      <h2 id="t-areas">Áreas de atuação</h2>
+      <div class="areas">
+        <article class="area">
+          <span class="tag">01 · Código</span>
+          <h3>Front-end</h3>
+          <p>Interfaces em React e TypeScript com Tailwind CSS, responsivas e acessíveis, do protótipo ao deploy.</p>
+        </article>
+        <article class="area">
+          <span class="tag">02 · Interface</span>
+          <h3>UI/UX e design gráfico</h3>
+          <p>Pesquisa de fluxo, protótipos no Figma, design systems, identidade visual e material editorial.</p>
+        </article>
+        <article class="area">
+          <span class="tag">03 · Produção</span>
+          <h3>Automação editorial</h3>
+          <p>Scripts para o InDesign e ferramentas de auditoria e padronização de manuais didáticos, como o Prumo.</p>
+        </article>
+        <article class="area">
+          <span class="tag">04 · IA aplicada</span>
+          <h3>Ferramentas com IA</h3>
+          <p>Geração e conferência de conteúdo com revisão humana no centro, como no Thove Studio: a IA propõe, a pessoa aprova.</p>
+        </article>
       </div>
     </section>
 
@@ -512,14 +587,26 @@
     </section>
 
 
-    <section class="grid contact" aria-labelledby="t-contato">
+    <section class="grid" aria-labelledby="t-trajetoria">
+      <h2 id="t-trajetoria">Trajetória</h2>
+      <ol class="timeline">
+        <li><span class="when">Formação</span><span class="what-t"><strong>Design Gráfico.</strong> A base em tipografia, grid e hierarquia que hoje levo para as interfaces.</span></li>
+        <li><span class="when">2023</span><span class="what-t"><strong>Diagramador e Designer Gráfico no Núcleo de EAD da UniAteneu.</strong> Diagramação de materiais de educação a distância em Fortaleza.</span></li>
+        <li><span class="when">Na rotina</span><span class="what-t"><strong>Prumo e automações de InDesign.</strong> Comecei a criar as ferramentas que o setor usa para auditar e padronizar os manuais.</span></li>
+        <li><span class="when">Em andamento</span><span class="what-t"><strong>Engenharia de Software na UniAteneu</strong> (5º semestre, conclusão prevista para 2028).</span></li>
+        <li><span class="when">Projetos próprios</span><span class="what-t"><strong>Thove Studio, Corner Tactical Manager, League Assist e FinRise</strong>, entre outros publicados no navegador.</span></li>
+      </ol>
+    </section>
+
+    <section id="contato" class="grid contact" aria-labelledby="t-contato">
       <h2 id="t-contato">Vamos conversar</h2>
+      <p class="availability">Estou aberto a vaga de desenvolvedor front-end ou designer UI/UX e a freelas selecionados. O caminho mais rápido é o e-mail:</p>
       <a class="mail" href="mailto:luan_rocha55@hotmail.com">luan_rocha55@hotmail.com</a>
       <div class="social">
         <a class="btn" href="https://www.linkedin.com/in/luanrocha55/">LinkedIn</a>
         <a class="btn" href="https://github.com/LuanRocha55">GitHub</a>
         <a class="btn" href="https://www.behance.net/luanrocha19">Behance</a>
-        <a class="btn" href="https://www.instagram.com/luanrocha.dev/">Instagram</a>
+        <a class="btn" href="https://www.instagram.com/luanrocha.dev/">Instagram @luanrocha.dev</a>
         <a class="btn" href="curriculo.pdf" download="Luan-Rocha-Curriculo.pdf">Currículo (PDF)</a>
       </div>
     </section>
@@ -565,7 +652,7 @@
     /* Revelação suave dos blocos conforme entram na tela */
     var reduzido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!reduzido && 'IntersectionObserver' in window) {
-      var alvos = document.querySelectorAll('section > h2, .feature, .list li, .about, .skills, .contact .mail, .social, footer');
+      var alvos = document.querySelectorAll('section > h2, .proofs li, .area, .feature, .list li, .about, .skills, .timeline li, .availability, .contact .mail, .social, footer');
       alvos.forEach(function (el, i) {
         el.classList.add('reveal');
         el.style.setProperty('--atraso', (Math.min(i % 4, 3) * 0.07) + 's');
