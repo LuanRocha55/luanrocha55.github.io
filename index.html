@@ -188,15 +188,16 @@
   /* Projetos com imagem: o quadro ocupa 8 colunas, o texto 4 */
   .feature { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); align-items: start; }
   .feature + .feature { margin-top: clamp(64px, 8vw, 112px); }
-  .feature figure { grid-column: 1 / 9; margin: 0; }
+  .feature figure { grid-column: 1 / 9; margin: 0; position: sticky; top: 28px; }
   .feature figure img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); }
   .feature.flip figure { grid-column: 5 / -1; grid-row: 1; }
   .feature.flip .copy { grid-column: 1 / 5; grid-row: 1; }
   .feature .copy { grid-column: 9 / -1; }
-  .feature.phone figure { grid-column: 2 / 7; }
-  .feature.phone .copy { grid-column: 7 / -1; }
-  .feature.phone.flip figure { grid-column: 7 / 12; }
-  .feature.phone.flip .copy { grid-column: 1 / 7; }
+  .feature.phone figure { grid-column: 2 / 6; }
+  .feature.phone figure img { max-height: 82vh; object-fit: cover; object-position: top; }
+  .feature.phone .copy { grid-column: 6 / -1; padding-top: 8px; }
+  .feature.phone.flip figure { grid-column: 8 / 12; }
+  .feature.phone.flip .copy { grid-column: 1 / 8; }
   .feature h3 {
     margin: 0 0 12px;
     font-stretch: 112%;
@@ -302,7 +303,9 @@
     .lede { grid-column: 1 / -1; }
     .meta { grid-column: 1 / -1; order: 3; }
     .feature figure, .feature.flip figure { grid-column: 1 / -1; grid-row: auto; }
-    .feature.phone figure, .feature.phone.flip figure { grid-column: 2 / -2; }
+    .feature figure { position: static; }
+    .feature.phone figure, .feature.phone.flip figure { grid-column: 3 / -3; }
+    .feature.phone figure img { max-height: none; }
     .feature.phone .copy, .feature.phone.flip .copy { grid-column: 1 / -1; }
     .feature .copy, .feature.flip .copy { grid-column: 1 / -1; grid-row: auto; margin-top: 20px; }
     .list .name { grid-column: 1 / -1; }
@@ -503,7 +506,7 @@
           <dl class="case">
             <div><dt>Problema</dt><dd>Um manager de futebol estilo Brasfoot que rode no navegador, sem instalar nada, e continue interessante depois da primeira temporada.</dd></div>
             <div><dt>O que construí</dt><dd>Jogo completo com mais de 750 times reais, escalação na prancheta tática, treinos, mercado, finanças, confiança de diretoria e torcida e narração lance a lance. Carreira com seed: a mesma seed gera a mesma carreira.</dd></div>
-            <div><dt>Estado</dt><dd>Publicado e jogável no navegador, em evolução contínua (versão 3.8.x).</dd></div>
+            <div><dt>Estado</dt><dd>Publicado e jogável no navegador, em evolução contínua (versão 3.9.0).</dd></div>
           </dl>
           <div class="stack">JavaScript, Electron, IndexedDB</div>
           <div class="links">
