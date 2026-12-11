@@ -193,6 +193,10 @@
   .feature.flip figure { grid-column: 5 / -1; grid-row: 1; }
   .feature.flip .copy { grid-column: 1 / 5; grid-row: 1; }
   .feature .copy { grid-column: 9 / -1; }
+  .feature.phone figure { grid-column: 2 / 7; }
+  .feature.phone .copy { grid-column: 7 / -1; }
+  .feature.phone.flip figure { grid-column: 7 / 12; }
+  .feature.phone.flip .copy { grid-column: 1 / 7; }
   .feature h3 {
     margin: 0 0 12px;
     font-stretch: 112%;
@@ -298,6 +302,8 @@
     .lede { grid-column: 1 / -1; }
     .meta { grid-column: 1 / -1; order: 3; }
     .feature figure, .feature.flip figure { grid-column: 1 / -1; grid-row: auto; }
+    .feature.phone figure, .feature.phone.flip figure { grid-column: 2 / -2; }
+    .feature.phone .copy, .feature.phone.flip .copy { grid-column: 1 / -1; }
     .feature .copy, .feature.flip .copy { grid-column: 1 / -1; grid-row: auto; margin-top: 20px; }
     .list .name { grid-column: 1 / -1; }
     .list .what { grid-column: 1 / -1; margin-top: 6px; }
@@ -507,7 +513,25 @@
         </div>
       </article>
 
-      <article class="feature">
+
+      <article class="feature phone">
+        <figure><img src="assets/finrise-painel.webp" width="640" height="1421" alt="Painel do FinRise no celular: HP Financeiro 64 de 100, saldo do mês, receitas, despesas e orçamento utilizado, com dados fictícios da conta de demonstração" loading="lazy"></figure>
+        <div class="copy">
+          <h3>FinRise</h3>
+          <dl class="case">
+            <div><dt>Problema</dt><dd>Controlar o próprio dinheiro sem transformar o registro de cada gasto numa tarefa chata que a pessoa abandona na segunda semana.</dd></div>
+            <div><dt>O que construí</dt><dd>App de finanças pessoais gamificado: transações, metas com aportes, dívidas, recompensas e um HP Financeiro que resume a saúde do mês. Escrita sensível protegida por funções no banco, análise por IA e design system próprio com contraste medido.</dd></div>
+            <div><dt>Estado</dt><dd>Publicado com conta de demonstração e dados fictícios; código privado.</dd></div>
+          </dl>
+          <div class="stack">React, TypeScript, Supabase, Capacitor</div>
+          <div class="links">
+            <a class="btn solid" href="https://finrise-gamma.vercel.app/">Abrir a demonstração</a>
+          </div>
+          <p class="private-note">Repositório privado. Mostro o código numa conversa.</p>
+        </div>
+      </article>
+
+      <article class="feature flip">
         <figure><img src="assets/prumo.webp" width="1400" height="875" alt="Prumo auditando um livro numa folha de caderno: carimbo Reprovado, contagem de 4 bloqueios, 10 avisos e 1 sugestão, e checklist da estrutura obrigatória" loading="lazy"></figure>
         <div class="copy">
           <h3>Prumo: um teste de auditoria de livros</h3>
@@ -517,7 +541,7 @@
         </div>
       </article>
 
-      <article class="feature flip">
+      <article class="feature">
         <figure><img src="assets/planejador.webp" width="1400" height="875" alt="Esquadro com a planta de um quarto, cotas das paredes e da mesa de estudo selecionada, e o painel com largura, comprimento e posição" loading="lazy"></figure>
         <div class="copy">
           <h3>Esquadro</h3>
@@ -530,7 +554,7 @@
         </div>
       </article>
 
-      <article class="feature">
+      <article class="feature flip">
         <figure><img src="assets/league-assist.webp" width="1400" height="875" alt="Painel do League Assist com relógio da partida, placar, mortes inimigas por rota, renascimento do Dragão, feitiços com ícones e a consulta da campeã Ahri" loading="lazy"></figure>
         <div class="copy">
           <h3>League Assist</h3>
@@ -547,7 +571,7 @@
         </div>
       </article>
 
-      <article class="feature flip">
+      <article class="feature">
         <figure><img src="assets/copa.webp" width="1400" height="875" alt="Tela do Copa 2026 Collector com código de sincronização, barra de progresso do álbum e figurinhas marcadas e faltantes" loading="lazy"></figure>
         <div class="copy">
           <h3>Copa 2026 Collector</h3>
@@ -559,7 +583,7 @@
         </div>
       </article>
 
-      <article class="feature">
+      <article class="feature flip">
         <figure><img src="assets/elfo.webp" width="1400" height="875" alt="Cena do Elfo: o aprendiz de Ranger e o mentor Beron na floresta à noite, com o painel de vida e vigor e o diálogo de Beron" loading="lazy"></figure>
         <div class="copy">
           <h3>Elfo: A Trilha Sombria</h3>
@@ -572,7 +596,7 @@
         </div>
       </article>
 
-      <article class="feature flip">
+      <article class="feature">
         <figure><img src="assets/maresia.webp" width="1400" height="754" alt="Menu do jogo Maresia 97 sobre uma rua da cidade em 3D, com personagens e um carro vermelho" loading="lazy"></figure>
         <div class="copy">
           <h3>Maresia 97</h3>
@@ -593,11 +617,6 @@
           <span class="name"><a href="https://luanrocha55.github.io/cambio-dashboard/">Câmbio Dashboard</a></span>
           <span class="what">Dashboard financeiro com visual renovado, cotações ao vivo de dólar, euro e bitcoin, conversor bidirecional (de reais para a moeda e da moeda para reais) e gráfico de histórico de 15 dias por moeda. <a href="https://github.com/LuanRocha55/cambio-dashboard">Ver código</a></span>
           <span class="tech">Angular, TypeScript, RxJS, API REST</span>
-        </li>
-        <li>
-          <span class="name">FinRise<span class="private">Repositório privado. Mostro numa conversa.</span></span>
-          <span class="what">App de finanças pessoais gamificado, com Open Finance, análise por IA e design system próprio com contraste medido.</span>
-          <span class="tech">React, TypeScript, Supabase</span>
         </li>
         <li>
           <span class="name"><a href="https://github.com/LuanRocha55/MyJarvis">MyJarvis</a></span>
