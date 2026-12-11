@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>Como automatizei a conferência de manuais didáticos · Luan Rocha</title>
+<meta name="description" content="Como automatizar a conferência de manuais didáticos: o Prumo, ferramenta em Python de auditoria de material de EAD, e scripts para o InDesign que padronizam a diagramação.">
+<link rel="canonical" href="https://luanrocha55.github.io/notas/automacao-de-manuais/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Como automatizei a conferência de manuais didáticos · Luan Rocha">
+<meta property="og:description" content="Auditoria automática de manuais de EAD com Python e scripts para o InDesign: menos conferência no olho, menos retrabalho.">
+<meta property="og:url" content="https://luanrocha55.github.io/notas/automacao-de-manuais/">
+<link rel="preload" href="../../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('tema'); } catch (e) {}
+    if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<style>
+  @font-face {
+    font-family: "Archivo";
+    src: url("../../assets/archivo.woff2") format("woff2");
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+    font-display: swap;
+  }
+  :root {
+    --pasteboard: #d7d9de;
+    --paper: #ffffff;
+    --ink: #1c1d22;
+    --ink-soft: #5b5e68;
+    --margin-guide: #e0338f;
+    --column-guide: #8b5cf6;
+    --baseline-guide: #19a9d8;
+    --line: #e3e4e8;
+    --pad: clamp(20px, 6vw, 88px);
+    --gap: clamp(16px, 2vw, 28px);
+    --baseline: 8px;
+    --page-shadow: rgba(28, 29, 34, .18);
+    color-scheme: light;
+  }
+  /* Tema escuro: a área de montagem escura do InDesign, com a página em grafite */
+  html[data-theme="dark"] {
+    --pasteboard: #101115;
+    --paper: #1b1d23;
+    --ink: #eceef2;
+    --ink-soft: #a4a9b4;
+    --line: #2f323a;
+    --margin-guide: #f0569f;
+    --column-guide: #a78bfa;
+    --baseline-guide: #38bdf8;
+    --page-shadow: rgba(0, 0, 0, .55);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--pasteboard);
+    color: var(--ink);
+    font-family: "Archivo", system-ui, sans-serif;
+    font-stretch: 100%;
+    font-size: 18px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--margin-guide); outline-offset: 3px; }
+
+  /* A página branca sobre a área de montagem, como no InDesign */
+  .page {
+    position: relative;
+    max-width: 1240px;
+    margin: clamp(24px, 5vw, 72px) auto;
+    background: var(--paper);
+    box-shadow: 4px 4px 0 var(--page-shadow);
+  }
+  @media (max-width: 700px) {
+    .page { margin: 12px; }
+  }
+
+  /* Marcas de corte nos cantos */
+  .crop { position: absolute; width: 28px; height: 28px; pointer-events: none; }
+  .crop::before, .crop::after { content: ""; position: absolute; background: var(--ink); }
+  .crop::before { width: 18px; height: 1px; }
+  .crop::after { width: 1px; height: 18px; }
+  .crop.tl { top: -28px; left: -28px; } .crop.tl::before { bottom: 0; left: 0; } .crop.tl::after { right: 0; top: 0; }
+  .crop.tr { top: -28px; right: -28px; } .crop.tr::before { bottom: 0; right: 0; } .crop.tr::after { left: 0; top: 0; }
+  .crop.bl { bottom: -28px; left: -28px; } .crop.bl::before { top: 0; left: 0; } .crop.bl::after { right: 0; bottom: 0; }
+  .crop.br { bottom: -28px; right: -28px; } .crop.br::before { top: 0; right: 0; } .crop.br::after { left: 0; bottom: 0; }
+  @media (max-width: 1340px) { .crop { display: none; } }
+
+  /* Guias de layout: margem, colunas e grade de linha de base */
+  .guides {
+    position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    transition: opacity .35s ease;
+  }
+  .guides .margin {
+    position: absolute; inset: var(--pad);
+    border: 1px solid var(--margin-guide);
+  }
+  .guides .cols {
+    position: absolute; inset: var(--pad);
+    display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap);
+  }
+  .guides .cols span { border-left: 1px solid var(--column-guide); border-right: 1px solid var(--column-guide); opacity: .3; }
+  .guides .base {
+    position: absolute; inset: var(--pad);
+    background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--baseline) * 3 - 1px), rgba(25, 169, 216, .16) calc(var(--baseline) * 3 - 1px) calc(var(--baseline) * 3));
+  }
+  /* Por padrão as guias aparecem só no topo e somem aos poucos.
+     O botão mostra as guias na página inteira, com a grade de linha de base. */
+  .guides {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 340px, transparent 820px);
+            mask-image: linear-gradient(to bottom, #000 0, #000 340px, transparent 820px);
+  }
+  .guides .base { opacity: 0; transition: opacity .35s ease; }
+  body.guides-full .guides { -webkit-mask-image: none; mask-image: none; }
+  body.guides-full .guides .base { opacity: 1; }
+  @media (max-width: 700px) {
+    .guides .cols { grid-template-columns: repeat(4, 1fr); }
+    .guides .cols span:nth-child(n+5) { display: none; }
+  }
+
+  .wrap { position: relative; z-index: 3; padding: var(--pad); }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); }
+
+  /* Topo */
+  .bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    font-size: 15px; color: var(--ink-soft);
+    margin-bottom: clamp(56px, 10vw, 136px);
+  }
+  .toggle {
+    font: inherit; color: var(--ink);
+    background: var(--paper); border: 1px solid var(--ink); border-radius: 999px;
+    padding: 6px 14px 6px 10px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .toggle .swatch { display: inline-flex; gap: 2px; }
+  .toggle .swatch i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+  .toggle .swatch i:nth-child(1) { background: var(--margin-guide); }
+  .toggle .swatch i:nth-child(2) { background: var(--column-guide); }
+  .toggle .swatch i:nth-child(3) { background: var(--baseline-guide); }
+  .toggle:hover { background: var(--ink); color: var(--paper); }
+
+  /* Hero */
+  h1 {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-stretch: 125%;
+    font-weight: 850;
+    font-size: clamp(64px, 15.5vw, 212px);
+    line-height: .86;
+    letter-spacing: -.035em;
+  }
+  h1 span { display: block; }
+  h1 span:last-child { padding-left: 1.05em; }
+  .lede {
+    grid-column: 7 / -1;
+    margin: clamp(32px, 5vw, 64px) 0 0;
+    font-size: clamp(20px, 2vw, 25px);
+    line-height: 1.4;
+    max-width: 30ch;
+  }
+  .meta {
+    grid-column: 1 / 7;
+    margin: clamp(32px, 5vw, 64px) 0 0;
+    align-self: end;
+    font-size: 15px; color: var(--ink-soft);
+  }
+  .meta p { margin: 0; }
+
+  /* Seções */
+  section { margin-top: clamp(96px, 14vw, 176px); }
+  h2 {
+    grid-column: 1 / -1;
+    margin: 0 0 clamp(32px, 4vw, 48px);
+    font-stretch: 125%;
+    font-weight: 800;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1;
+    letter-spacing: -.02em;
+  }
+
+  /* Projetos com imagem: o quadro ocupa 8 colunas, o texto 4 */
+  .feature { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); align-items: start; }
+  .feature + .feature { margin-top: clamp(64px, 8vw, 112px); }
+  .feature figure { grid-column: 1 / 9; margin: 0; }
+  .feature figure img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); }
+  .feature.flip figure { grid-column: 5 / -1; grid-row: 1; }
+  .feature.flip .copy { grid-column: 1 / 5; grid-row: 1; }
+  .feature .copy { grid-column: 9 / -1; }
+  .feature h3 {
+    margin: 0 0 12px;
+    font-stretch: 112%;
+    font-weight: 750; font-size: 30px; line-height: 1.1;
+  }
+  .feature p { margin: 0 0 16px; color: var(--ink-soft); }
+  .stack { font-size: 15px; color: var(--ink); margin-bottom: 20px; }
+  .feature .private-note { font-size: 15px; color: var(--ink-soft); margin: 0; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-block; text-decoration: none; font-size: 16px; font-weight: 600;
+    padding: 9px 16px; border: 1px solid var(--ink); border-radius: 999px;
+  }
+  .btn.solid { background: var(--ink); color: var(--paper); }
+  .btn:hover { background: var(--margin-guide); border-color: var(--margin-guide); color: #fff; }
+  .bar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  html[data-theme="dark"] .feature figure img { border-color: #3a3e48; }
+  .theme-icon { width: 16px; height: 16px; display: block; }
+  html[data-theme="dark"] .theme-icon .sun { display: block; }
+  html[data-theme="dark"] .theme-icon .moon { display: none; }
+  .theme-icon .sun { display: none; }
+
+  /* Lista tipográfica de outros projetos */
+  .list { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+  .list li {
+    display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap);
+    padding: 22px 0; border-bottom: 1px solid var(--line); align-items: baseline;
+  }
+  .list .name { grid-column: 1 / 5; font-stretch: 112%; font-weight: 750; font-size: 24px; line-height: 1.15; }
+  .list .name a { text-decoration: none; }
+  .list .name a:hover { color: var(--margin-guide); }
+  .list .what { grid-column: 5 / 10; color: var(--ink-soft); }
+  .list .tech { grid-column: 10 / -1; font-size: 15px; text-align: right; }
+  .private { display: block; font-size: 14px; font-weight: 500; font-stretch: 100%; color: var(--ink-soft); margin-top: 4px; }
+
+  /* Sobre e contato */
+  .about { grid-column: 1 / 8; }
+  .about p { margin: 0 0 20px; max-width: 58ch; }
+  .skills { grid-column: 9 / -1; }
+  .skills dl { margin: 0; }
+  .skills dt { font-weight: 700; margin-top: 16px; }
+  .skills dt:first-child { margin-top: 0; }
+  .skills dd { margin: 2px 0 0; color: var(--ink-soft); }
+
+  .contact h2 { margin-bottom: 24px; }
+  .mail {
+    grid-column: 1 / -1;
+    font-stretch: 115%; font-weight: 750;
+    font-size: clamp(18px, 4.6vw, 58px); line-height: 1.05; letter-spacing: -.02em;
+    text-decoration: none; word-break: break-word;
+    border-bottom: 3px solid var(--ink); justify-self: start;
+  }
+  .mail:hover { color: var(--margin-guide); border-color: var(--margin-guide); }
+  .social { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; margin-top: 32px; }
+
+  /* Leva 1: apresentação pessoal */
+  .hero-photo { width: clamp(104px, 12vw, 148px); height: clamp(104px, 12vw, 148px); object-fit: cover; border-radius: 50%; border: 2px solid var(--ink); outline: 1px solid var(--margin-guide); outline-offset: 5px; display: block; margin-bottom: 20px; animation: subir .9s cubic-bezier(.22, 1, .36, 1) .4s both; }
+  .hero-actions { grid-column: 7 / -1; display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; animation: subir .9s cubic-bezier(.22, 1, .36, 1) .52s both; }
+  .hero-links { grid-column: 1 / -1; display: flex; gap: 18px; flex-wrap: wrap; margin-top: 28px; font-size: 15px; color: var(--ink-soft); animation: subir .9s cubic-bezier(.22, 1, .36, 1) .62s both; }
+  .hero-links a { text-decoration: none; border-bottom: 1px solid var(--line); }
+  .hero-links a:hover { color: var(--margin-guide); border-color: var(--margin-guide); }
+  .proofs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); margin: 0; padding: 28px 0 0; list-style: none; border-top: 2px solid var(--ink); }
+  .proofs li { color: var(--ink-soft); font-size: 16px; }
+  .proofs strong { display: block; color: var(--ink); font-stretch: 115%; font-weight: 800; font-size: 22px; line-height: 1.15; margin-bottom: 6px; }
+  .areas { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap); }
+  .area { border: 1px solid var(--ink); padding: clamp(20px, 3vw, 32px); background: var(--paper); }
+  .area h3 { margin: 0 0 10px; font-stretch: 112%; font-weight: 750; font-size: 24px; line-height: 1.15; }
+  .area p { margin: 0; color: var(--ink-soft); }
+  .area .tag { display: block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--margin-guide); font-weight: 700; margin-bottom: 14px; }
+  .timeline { grid-column: 1 / 9; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+  .timeline li { display: grid; grid-template-columns: 180px 1fr; gap: var(--gap); padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .timeline .when { font-weight: 750; font-stretch: 112%; }
+  .timeline .what-t { color: var(--ink-soft); }
+  .timeline .what-t strong { color: var(--ink); }
+  /* Leva 2: cases e serviços */
+  .case { margin: 0 0 18px; }
+  .case div { margin-bottom: 14px; }
+  .case dt { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--margin-guide); font-weight: 700; margin-bottom: 4px; }
+  .case dd { margin: 0; color: var(--ink-soft); }
+  .services-intro { grid-column: 1 / -1; margin: 0 0 8px; font-size: clamp(19px, 2vw, 24px); font-weight: 650; }
+  .services { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+  .services li { padding: 20px 0; border-bottom: 1px solid var(--line); color: var(--ink-soft); font-size: clamp(18px, 2vw, 22px); transition: padding-left .35s cubic-bezier(.22, 1, .36, 1); }
+  .services li:hover { padding-left: 14px; color: var(--ink); }
+  .services-note { grid-column: 1 / -1; margin: 24px 0 20px; color: var(--ink-soft); max-width: 58ch; }
+  .services-cta { grid-column: 1 / -1; }
+  .availability { grid-column: 1 / -1; margin: 0 0 28px; font-size: clamp(19px, 2vw, 24px); max-width: 52ch; }
+  @media (max-width: 900px) {
+    .hero-actions { grid-column: 1 / -1; }
+    .proofs { grid-template-columns: repeat(2, 1fr); }
+    .areas { grid-template-columns: 1fr; }
+    .timeline { grid-column: 1 / -1; }
+    .timeline li { grid-template-columns: 1fr; gap: 4px; }
+  }
+  @media (max-width: 520px) { .proofs { grid-template-columns: 1fr; } }
+
+  footer {
+    margin-top: clamp(96px, 12vw, 160px);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    font-size: 14px; color: var(--ink-soft);
+  }
+
+  @media (max-width: 900px) {
+    .lede { grid-column: 1 / -1; }
+    .meta { grid-column: 1 / -1; order: 3; }
+    .feature figure, .feature.flip figure { grid-column: 1 / -1; grid-row: auto; }
+    .feature .copy, .feature.flip .copy { grid-column: 1 / -1; grid-row: auto; margin-top: 20px; }
+    .list .name { grid-column: 1 / -1; }
+    .list .what { grid-column: 1 / -1; margin-top: 6px; }
+    .list .tech { grid-column: 1 / -1; text-align: left; margin-top: 6px; }
+    .about, .skills { grid-column: 1 / -1; }
+    .skills { margin-top: 24px; }
+  }
+  @media (max-width: 700px) {
+    h1 span:last-child { padding-left: .6em; }
+  }
+
+  /* Movimento natural: entradas suaves, respostas ao passar o mouse
+     e revelação ao rolar, sempre com desaceleração orgânica. */
+  body, .page, .toggle, .btn {
+    transition: background-color .45s ease, color .45s ease, border-color .45s ease;
+  }
+  .bar { animation: surgir .8s cubic-bezier(.22, 1, .36, 1) both; }
+  h1 span { animation: subir 1s cubic-bezier(.22, 1, .36, 1) both; }
+  h1 span:last-child { animation-delay: .12s; }
+  .lede { animation: subir .9s cubic-bezier(.22, 1, .36, 1) .28s both; }
+  .meta { animation: subir .9s cubic-bezier(.22, 1, .36, 1) .4s both; }
+  @keyframes subir {
+    from { opacity: 0; transform: translateY(36px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes surgir {
+    from { opacity: 0; transform: translateY(-14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Revelação ao rolar: a classe só entra via JavaScript,
+     então sem JavaScript o conteúdo continua visível. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(34px);
+    transition: opacity .85s ease, transform .85s cubic-bezier(.22, 1, .36, 1);
+    transition-delay: var(--atraso, 0s);
+    will-change: opacity, transform;
+  }
+  .reveal.visivel { opacity: 1; transform: translateY(0); }
+
+  .feature figure { overflow: hidden; }
+  .feature figure img {
+    transition: transform .7s cubic-bezier(.22, 1, .36, 1), box-shadow .7s ease;
+  }
+  .feature:hover figure img {
+    transform: scale(1.025);
+    box-shadow: 6px 6px 0 var(--page-shadow);
+  }
+  .btn, .toggle {
+    transition: background-color .3s ease, color .3s ease, border-color .3s ease,
+                transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease;
+  }
+  .btn:hover, .toggle:hover {
+    transform: translateY(-2px);
+    box-shadow: 3px 3px 0 var(--page-shadow);
+  }
+  .btn:active, .toggle:active { transform: translateY(0); box-shadow: none; }
+  .list li { transition: padding-left .35s cubic-bezier(.22, 1, .36, 1); }
+  .list li:hover { padding-left: 14px; }
+  .list .name a, .mail { transition: color .3s ease, border-color .3s ease; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .guides { transition: none; }
+    .bar, h1 span, .lede, .meta, .hero-photo, .hero-actions, .hero-links { animation: none; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .feature figure img, .btn, .toggle, .list li, .services li { transition: none; }
+    .feature:hover figure img, .btn:hover, .toggle:hover { transform: none; }
+  }
+
+  /* Notas */
+  .crumbs { font-size: 15px; color: var(--ink-soft); display: flex; gap: 18px; flex-wrap: wrap; }
+  .crumbs a { text-decoration: none; border-bottom: 1px solid var(--line); }
+  .crumbs a:hover { color: var(--margin-guide); border-color: var(--margin-guide); }
+  .note-title { grid-column: 1 / -1; margin: 0; font-stretch: 118%; font-weight: 850;
+    font-size: clamp(40px, 6.5vw, 84px); line-height: 1.02; letter-spacing: -.025em; max-width: 16ch;
+    animation: subir .9s cubic-bezier(.22, 1, .36, 1) both; }
+  .note-meta { grid-column: 1 / -1; margin: 28px 0 0; font-size: 15px; color: var(--ink-soft);
+    animation: subir .9s cubic-bezier(.22, 1, .36, 1) .15s both; }
+  .note-meta .tag { color: var(--margin-guide); font-weight: 700; text-transform: uppercase;
+    letter-spacing: .08em; font-size: 13px; }
+  article.note { grid-column: 1 / 10; margin-top: clamp(40px, 6vw, 72px); font-size: 19px; line-height: 1.65; }
+  article.note p { margin: 0 0 24px; }
+  article.note h2 { font-size: clamp(26px, 3.4vw, 38px); margin: clamp(44px, 6vw, 64px) 0 18px; }
+  article.note a { color: var(--margin-guide); }
+  .note-end { grid-column: 1 / 10; margin-top: 56px; padding-top: 28px; border-top: 2px solid var(--ink);
+    color: var(--ink-soft); }
+  .note-end .links { margin-top: 18px; }
+  .notes-list { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+  .notes-list li { padding: 26px 0; border-bottom: 1px solid var(--line); transition: padding-left .35s cubic-bezier(.22, 1, .36, 1); }
+  .notes-list li:hover { padding-left: 14px; }
+  .notes-list .when { font-size: 14px; color: var(--ink-soft); display: block; margin-bottom: 6px; }
+  .notes-list a { text-decoration: none; font-stretch: 112%; font-weight: 750;
+    font-size: clamp(22px, 3vw, 32px); line-height: 1.15; }
+  .notes-list a:hover { color: var(--margin-guide); }
+  .notes-list p { margin: 8px 0 0; color: var(--ink-soft); max-width: 62ch; }
+  @media (max-width: 900px) { article.note, .note-end { grid-column: 1 / -1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .note-title, .note-meta { animation: none; }
+    .notes-list li { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+  <div class="guides" aria-hidden="true">
+    <div class="base"></div>
+    <div class="cols"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="margin"></div>
+  </div>
+  <div class="wrap">
+    <div class="bar">
+      <nav class="crumbs" aria-label="Navegação">
+        <a href="../../">Luan Rocha</a>
+        <a href="../../notas/">Notas</a>
+      </nav>
+      <div class="bar-actions">
+        <button class="toggle" id="toggle" type="button" aria-pressed="false">
+          <span class="swatch" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="toggle-label">Mostrar guias</span>
+        </button>
+        <button class="toggle" id="theme" type="button" aria-pressed="false">
+          <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>
+            <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g>
+          </svg>
+          <span id="theme-label">Tema escuro</span>
+        </button>
+      </div>
+    </div>
+    <header class="grid">
+      <h1 class="note-title">Como automatizei a conferência de manuais didáticos</h1>
+      <p class="note-meta"><span class="tag">Automação editorial</span> · 11 de dezembro de 2026 · Luan Rocha</p>
+    </header>
+    <div class="grid">
+      <article class="note">
+        <p>Desde 2023 eu trabalho como diagramador e designer gráfico no Núcleo de EAD da UniAteneu, em Fortaleza. Meu dia a dia é transformar o conteúdo que chega em manual didático diagramado, principalmente no InDesign. É um trabalho de detalhe: hierarquia de títulos, estilos consistentes, imagens no lugar certo, nada sobrando nem faltando.</p>
+        <p>O problema é que conferir isso tudo na mão não escala. Um manual tem muitas páginas, e a conferência visual, página por página, é lenta e cansativa. Pior: é justamente quando a gente está cansado que o erro escapa. Um estilo aplicado errado, um elemento fora do padrão, uma inconsistência que só aparece depois, quando o material já seguiu adiante. Aí vem o retrabalho, que custa mais caro do que conferir direito da primeira vez.</p>
+
+        <h2>A virada: parar de conferir no olho</h2>
+        <p>Em algum momento ficou claro para mim que parte dessa conferência não precisava ser visual. Muita coisa que eu procurava com os olhos segue uma regra: se segue uma regra, um programa consegue verificar. Foi assim que nasceu o Prumo, uma ferramenta em Python que eu criei para auditar os manuais.</p>
+        <p>A ideia do Prumo é simples de explicar: em vez de eu abrir o documento e caçar problema página por página, a ferramenta faz as verificações automáticas e me aponta onde olhar. As conferências que antes eram visuais e repetitivas passaram a ser automáticas, e o meu tempo de revisão ficou para o que realmente precisa de olho humano: leitura, hierarquia, se a página está boa de verdade.</p>
+        <p>Não é uma ferramenta que decide sozinha. Ela aponta, eu julgo. Essa diferença importa, porque material didático não é só regra: tem exceção legítima, tem escolha de diagramação. Automação boa, na minha experiência, não substitui a revisão; ela tira da frente o trabalho mecânico para a revisão acontecer onde vale a pena.</p>
+
+        <h2>Scripts para o InDesign: padronizar antes de errar</h2>
+        <p>A outra frente foram os scripts de automação para o próprio InDesign. Se o Prumo ajuda a encontrar o que saiu do padrão, os scripts ajudam a não sair do padrão em primeiro lugar: tarefas repetitivas de diagramação e padronização que eu fazia clicando, uma a uma, passaram a ser executadas de forma consistente, do mesmo jeito, toda vez.</p>
+        <p>Isso muda a natureza do erro. Quando cada passo depende de memória e atenção, o resultado varia conforme o dia, o cansaço e a pressa. Quando o passo repetitivo é um script, ele acontece igual sempre, e a minha atenção sobra para as decisões que são de design, não de repetição.</p>
+
+        <h2>O que mudou na rotina</h2>
+        <p>Na prática, a conferência deixou de ser uma caça ao erro no fim do processo e virou parte do fluxo: auditar, corrigir o que a ferramenta apontou, revisar com calma o que sobrou. O retrabalho diminuiu porque o problema aparece mais cedo, quando corrigir ainda é barato. E eu ganhei uma coisa que não tem preço em produção editorial: confiança de que o padrão foi verificado, não só presumido.</p>
+        <p>Também mudou o meu papel no setor. Comecei diagramando e, no caminho, passei a criar as ferramentas que o setor usa. Foi essa ponte, do layout para o código, que me levou ao front-end: hoje sou formado em Design Gráfico, estou cursando Engenharia de Software e construo interfaces em React e TypeScript, mas a cabeça continua a mesma de quem automatiza conferência de manual.</p>
+
+        <h2>O que eu aprendi</h2>
+        <p>Três coisas, principalmente. Primeiro: automatize a verificação, não o julgamento. Regra se confere com programa; qualidade se confere com gente. Segundo: a melhor automação nasce de quem sente a dor. Eu não criei o Prumo por tecnologia, criei porque eu era a pessoa conferindo página por página. Terceiro: padronizar cedo sai mais barato que corrigir tarde, vale para manual didático, para design system e para código.</p>
+        <p>Se você trabalha com produção editorial e ainda confere tudo no olho, meu conselho é começar pequeno: pegue a verificação mais repetitiva da sua rotina e automatize só ela. O resto vem depois, uma regra de cada vez.</p>
+      </article>
+      <div class="note-end">
+        <p>Sou o Luan Rocha, desenvolvedor front-end e designer UI/UX em Fortaleza. Trabalho com automação editorial, interfaces e ferramentas web.</p>
+        <div class="links">
+          <a class="btn" href="../">Ver outras notas</a>
+          <a class="btn solid" href="../../#contato">Falar comigo</a>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span>Luan Rocha, 2026</span>
+      <span>Site feito à mão em HTML e CSS, com Archivo</span>
+    </footer>
+  </div>
+</div>
+<script>
+  (function () {
+    var btn = document.getElementById('toggle');
+    var label = document.getElementById('toggle-label');
+    var full = false;
+    function apply() {
+      document.body.classList.toggle('guides-full', full);
+      btn.setAttribute('aria-pressed', String(full));
+      label.textContent = full ? 'Ocultar guias' : 'Mostrar guias';
+    }
+    btn.addEventListener('click', function () { full = !full; apply(); });
+    apply();
+    var themeBtn = document.getElementById('theme');
+    var themeLabel = document.getElementById('theme-label');
+    function applyTheme() {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      themeBtn.setAttribute('aria-pressed', String(dark));
+      themeLabel.textContent = dark ? 'Tema claro' : 'Tema escuro';
+    }
+    themeBtn.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('tema', next); } catch (e) {}
+      applyTheme();
+    });
+    applyTheme();
+    var reduzido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduzido && 'IntersectionObserver' in window) {
+      var alvos = document.querySelectorAll('article.note > p, article.note > h2, .notes-list li, .note-end, footer');
+      alvos.forEach(function (el, i) {
+        el.classList.add('reveal');
+        el.style.setProperty('--atraso', (Math.min(i % 4, 3) * 0.07) + 's');
+      });
+      var observador = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (entrada) {
+          if (entrada.isIntersecting) {
+            entrada.target.classList.add('visivel');
+            observador.unobserve(entrada.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+      alvos.forEach(function (el) { observador.observe(el); });
+    }
+  })();
+</script>
+</body>
+</html>
