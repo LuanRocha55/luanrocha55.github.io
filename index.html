@@ -377,9 +377,42 @@
     .feature figure img, .btn, .toggle, .list li, .services li { transition: none; }
     .feature:hover figure img, .btn:hover, .toggle:hover { transform: none; }
   }
+
+  section[id], article[id] { scroll-margin-top: 76px; }
+  .topnav { position: fixed; inset: 0 0 auto 0; z-index: 50; background: var(--paper); border-bottom: 2px solid var(--ink); transform: translateY(-110%); transition: transform .35s cubic-bezier(.22,1,.36,1); }
+  .topnav.visivel { transform: none; }
+  .topnav-in { max-width: 1440px; margin: 0 auto; padding: 0 var(--pad); display: flex; align-items: center; gap: 22px; height: 54px; }
+  .topnav .brand { font-weight: 800; font-stretch: 115%; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .topnav .brand em { font-style: normal; color: var(--margin-guide); }
+  .topnav nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+  .topnav nav::-webkit-scrollbar { display: none; }
+  .topnav nav a { color: var(--ink-soft); text-decoration: none; font-size: 15px; padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+  .topnav nav a:hover { color: var(--ink); }
+  .topnav nav a.ativo { background: var(--ink); color: var(--paper); }
+  .topnav .cv { border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; color: var(--ink); text-decoration: none; font-size: 15px; white-space: nowrap; }
+  .topnav .cv:hover { background: var(--ink); color: var(--paper); }
+  .progresso { position: absolute; left: 0; bottom: -2px; height: 2px; width: 0; background: var(--margin-guide); }
+  .proj-index { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; }
+  .proj-index a { border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; color: var(--ink); text-decoration: none; font-size: 15px; }
+  .proj-index a:hover { background: var(--ink); color: var(--paper); }
+  .voltar-topo { position: fixed; right: 18px; bottom: 18px; z-index: 50; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font-size: 20px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .voltar-topo.visivel { opacity: 1; pointer-events: auto; }
+  @media (max-width: 720px) { .topnav .cv { display: none; } .topnav-in { gap: 12px; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .topnav { transition: none; } }
 </style>
 </head>
 <body>
+<div class="topnav" id="topnav">
+  <div class="topnav-in">
+    <a class="brand" href="#" id="brand">Luan <em>Rocha</em></a>
+    <nav aria-label="Seções do portfólio">
+      <a href="#sobre">Sobre</a><a href="#projetos">Projetos</a><a href="#trajetoria">Trajetória</a><a href="#notas">Notas</a><a href="#servicos">Serviços</a><a href="#contato">Contato</a>
+    </nav>
+    <a class="cv" href="curriculo.pdf" download="Luan-Rocha-Curriculo.pdf">Currículo</a>
+  </div>
+  <div class="progresso" id="progresso"></div>
+</div>
+<button class="voltar-topo" id="voltar-topo" type="button" aria-label="Voltar ao topo">↑</button>
 <div class="page">
   <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
   <div class="guides" aria-hidden="true">
@@ -438,7 +471,7 @@
       </ul>
     </section>
 
-    <section class="grid" aria-labelledby="t-sobre">
+    <section id="sobre" class="grid" aria-labelledby="t-sobre">
       <h2 id="t-sobre">Sobre</h2>
       <div class="about">
         <p>Sou formado em Design Gráfico e estou cursando Engenharia de Software na UniAteneu. No Núcleo de EAD, desde 2023, meu trabalho é editar livros de graduação e de cursos técnicos — InDesign para os PDFs editoriais, Gamma para o leitor web —, fazer os banners do AVA, em imagem (Photoshop, Canva) ou em HTML com CSS e JS inline, e cuidar do armazenamento no SharePoint onde tudo que o setor produz fica salvo.</p>
@@ -457,7 +490,7 @@
       </div>
     </section>
 
-    <section class="grid" aria-labelledby="t-areas">
+    <section id="areas" class="grid" aria-labelledby="t-areas">
       <h2 id="t-areas">Áreas de atuação</h2>
       <div class="areas">
         <article class="area">
@@ -485,8 +518,11 @@
 
     <section id="projetos" class="grid" aria-labelledby="t-projetos">
       <h2 id="t-projetos">Projetos</h2>
+      <nav class="proj-index" aria-label="Índice de projetos">
+        <a href="#projeto-thove">Thove Studio</a><a href="#projeto-corner">Corner</a><a href="#projeto-finrise">FinRise</a><a href="#projeto-prumo">Prumo</a><a href="#projeto-esquadro">Esquadro</a><a href="#projeto-league-assist">League Assist</a><a href="#projeto-copa-2026">Copa 2026</a><a href="#projeto-elfo">Elfo</a><a href="#projeto-maresia-97">Maresia 97</a>
+      </nav>
 
-      <article class="feature">
+      <article id="projeto-thove" class="feature">
         <figure><div class="stack-shots">
           <img src="assets/thove-studio.webp" width="1440" height="900" alt="Visão geral do Thove Studio: as quatro unidades de um material com leitor web e e-book PDF aprovados, audiobook, podcast e videoaula, e o próximo passo ao lado" loading="lazy">
           <img src="https://image.thum.io/get/width/1400/crop/875/wait/6/https://thove-studio-demo.vercel.app/?v=2e922c6" width="1400" height="875" alt="Demonstração pública do Thove Studio com a oficina fictícia de aprendizagem, duas unidades e artefatos aprovados no exemplo" loading="lazy">
@@ -503,7 +539,7 @@
         </div>
       </article>
 
-      <article class="feature flip">
+      <article id="projeto-corner" class="feature flip">
         <figure><div class="stack-shots">
           <img src="assets/futdashboard.webp" width="1400" height="875" alt="Prancheta tática do Corner Tactical Manager com o Manchester City escalado no 4-3-3, radar de atributos do time e banco de reservas" loading="lazy">
           <img src="assets/corner-partida.webp" width="1400" height="875" alt="Partida do Vasco no Corner Tactical Manager, com narração lance a lance e painel de gestão de campo" loading="lazy">
@@ -524,7 +560,7 @@
       </article>
 
 
-      <article class="feature phone">
+      <article id="projeto-finrise" class="feature phone">
         <figure><div class="shots">
           <img src="assets/finrise-painel.webp" width="412" height="915" alt="Painel do FinRise no celular: HP Financeiro 64 de 100 e resumo do mês, com dados fictícios" loading="lazy">
           <img src="assets/finrise-transacoes.webp" width="412" height="915" alt="Transações do FinRise no celular, com receitas e despesas fictícias" loading="lazy">
@@ -545,7 +581,7 @@
         </div>
       </article>
 
-      <article class="feature flip">
+      <article id="projeto-prumo" class="feature flip">
         <figure><img src="assets/prumo.webp" width="1400" height="875" alt="Prumo auditando um livro numa folha de caderno: carimbo Reprovado, contagem de 4 bloqueios, 10 avisos e 1 sugestão, e checklist da estrutura obrigatória" loading="lazy"></figure>
         <div class="copy">
           <h3>Prumo: um teste de auditoria de livros</h3>
@@ -555,7 +591,7 @@
         </div>
       </article>
 
-      <article class="feature">
+      <article id="projeto-esquadro" class="feature">
         <figure><img src="assets/planejador.webp" width="1400" height="875" alt="Esquadro com a planta de um quarto, cotas das paredes e da mesa de estudo selecionada, e o painel com largura, comprimento e posição" loading="lazy"></figure>
         <div class="copy">
           <h3>Esquadro</h3>
@@ -568,7 +604,7 @@
         </div>
       </article>
 
-      <article class="feature flip">
+      <article id="projeto-league-assist" class="feature flip">
         <figure><div class="stack-shots">
           <img src="assets/league-assist.webp" width="1400" height="875" alt="Painel do League Assist com relógio da partida, placar, mortes inimigas por rota, renascimento do Dragão, feitiços com ícones e a consulta da campeã Ahri" loading="lazy">
           <img src="assets/league-assist-2.webp" width="1400" height="875" alt="Segunda tela do League Assist, com objetivos e recargas da partida" loading="lazy">
@@ -588,7 +624,7 @@
         </div>
       </article>
 
-      <article class="feature">
+      <article id="projeto-copa-2026" class="feature">
         <figure><img src="assets/copa.webp" width="1400" height="875" alt="Tela do Copa 2026 Collector com código de sincronização, barra de progresso do álbum e figurinhas marcadas e faltantes" loading="lazy"></figure>
         <div class="copy">
           <h3>Copa 2026 Collector</h3>
@@ -600,7 +636,7 @@
         </div>
       </article>
 
-      <article class="feature flip">
+      <article id="projeto-elfo" class="feature flip">
         <figure><img src="assets/elfo.webp" width="1400" height="875" alt="Cena do Elfo: o aprendiz de Ranger e o mentor Beron na floresta à noite, com o painel de vida e vigor e o diálogo de Beron" loading="lazy"></figure>
         <div class="copy">
           <h3>Elfo: A Trilha Sombria</h3>
@@ -613,7 +649,7 @@
         </div>
       </article>
 
-      <article class="feature">
+      <article id="projeto-maresia-97" class="feature">
         <figure><img src="assets/maresia.webp" width="1400" height="754" alt="Menu do jogo Maresia 97 sobre uma rua da cidade em 3D, com personagens e um carro vermelho" loading="lazy"></figure>
         <div class="copy">
           <h3>Maresia 97</h3>
@@ -627,7 +663,7 @@
       </article>
     </section>
 
-    <section class="grid" aria-labelledby="t-mais">
+    <section id="mais" class="grid" aria-labelledby="t-mais">
       <h2 id="t-mais">Mais trabalhos</h2>
       <ul class="list">
         <li>
@@ -649,7 +685,7 @@
     </section>
 
 
-    <section class="grid" aria-labelledby="t-trajetoria">
+    <section id="trajetoria" class="grid" aria-labelledby="t-trajetoria">
       <h2 id="t-trajetoria">Trajetória</h2>
       <ol class="timeline">
         <li><span class="when">Formação</span><span class="what-t"><strong>Design Gráfico.</strong> A base em tipografia, grid e hierarquia que hoje levo para as interfaces.</span></li>
@@ -661,7 +697,7 @@
     </section>
 
 
-    <section class="grid" aria-labelledby="t-notas">
+    <section id="notas" class="grid" aria-labelledby="t-notas">
       <h2 id="t-notas">Notas</h2>
       <p class="services-intro">Textos curtos sobre o que eu construo e aprendo no caminho:</p>
       <ul class="services">
@@ -670,7 +706,7 @@
       <p class="services-note"><a href="notas/">Ver todas as notas</a></p>
     </section>
 
-    <section class="grid" aria-labelledby="t-servicos">
+    <section id="servicos" class="grid" aria-labelledby="t-servicos">
       <h2 id="t-servicos">Serviços / freela</h2>
       <p class="services-intro">Posso ajudar com:</p>
       <ul class="services">
@@ -736,6 +772,25 @@
 
     /* Revelação suave dos blocos conforme entram na tela */
     var reduzido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var topnav = document.getElementById('topnav');
+    var progresso = document.getElementById('progresso');
+    var voltar = document.getElementById('voltar-topo');
+    var links = topnav.querySelectorAll('nav a');
+    var secoes = ['sobre','projetos','trajetoria','notas','servicos','contato'].map(function(id){ return document.getElementById(id); });
+    function aoRolar() {
+      var y = window.scrollY || 0;
+      var altura = document.documentElement.scrollHeight - window.innerHeight;
+      topnav.classList.toggle('visivel', y > window.innerHeight * 0.55);
+      voltar.classList.toggle('visivel', y > window.innerHeight * 1.4);
+      progresso.style.width = (altura > 0 ? (y / altura) * 100 : 0) + '%';
+      var atual = null;
+      secoes.forEach(function(s){ if (s && s.getBoundingClientRect().top <= 120) atual = s.id; });
+      links.forEach(function(a){ a.classList.toggle('ativo', a.getAttribute('href') === '#' + atual); });
+    }
+    window.addEventListener('scroll', aoRolar, { passive: true });
+    aoRolar();
+    voltar.addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: reduzido ? 'auto' : 'smooth' }); });
+    document.getElementById('brand').addEventListener('click', function(e){ e.preventDefault(); window.scrollTo({ top: 0, behavior: reduzido ? 'auto' : 'smooth' }); });
     if (!reduzido && 'IntersectionObserver' in window) {
       var alvos = document.querySelectorAll('section > h2, .proofs li, .area, .feature, .list li, .about, .skills, .timeline li, .services-intro, .services li, .services-note, .services-cta, .availability, .contact .mail, .social, footer');
       alvos.forEach(function (el, i) {
