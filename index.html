@@ -378,7 +378,7 @@
     .feature:hover figure img, .btn:hover, .toggle:hover { transform: none; }
   }
 
-  section[id], article[id] { scroll-margin-top: 76px; }
+  section[id], article[id] { scroll-margin-top: 96px; }
   .topnav { position: fixed; inset: 0 0 auto 0; z-index: 50; background: var(--paper); border-bottom: 2px solid var(--ink); transform: translateY(-110%); transition: transform .35s cubic-bezier(.22,1,.36,1); }
   .topnav.visivel { transform: none; }
   .topnav-in { max-width: 1440px; margin: 0 auto; padding: 0 var(--pad); display: flex; align-items: center; gap: 22px; height: 54px; }
@@ -784,12 +784,13 @@
       voltar.classList.toggle('visivel', y > window.innerHeight * 1.4);
       progresso.style.width = (altura > 0 ? (y / altura) * 100 : 0) + '%';
       var atual = null;
-      secoes.forEach(function(s){ if (s && s.getBoundingClientRect().top <= 120) atual = s.id; });
+      if (altura > 0 && y >= altura - 4) atual = 'contato';
+      if (!atual) secoes.forEach(function(s){ if (s && s.getBoundingClientRect().top <= 120) atual = s.id; });
       links.forEach(function(a){ a.classList.toggle('ativo', a.getAttribute('href') === '#' + atual); });
     }
     window.addEventListener('scroll', aoRolar, { passive: true });
     aoRolar();
-    voltar.addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: reduzido ? 'auto' : 'smooth' }); });
+    voltar.addEventListener('click', function(){ history.replaceState(null, '', location.pathname); window.scrollTo({ top: 0, behavior: reduzido ? 'auto' : 'smooth' }); });
     document.getElementById('brand').addEventListener('click', function(e){ e.preventDefault(); window.scrollTo({ top: 0, behavior: reduzido ? 'auto' : 'smooth' }); });
     if (!reduzido && 'IntersectionObserver' in window) {
       var alvos = document.querySelectorAll('section > h2, .proofs li, .area, .feature, .list li, .about, .skills, .timeline li, .services-intro, .services li, .services-note, .services-cta, .availability, .contact .mail, .social, footer');
