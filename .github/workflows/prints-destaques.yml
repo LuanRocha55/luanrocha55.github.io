@@ -44,23 +44,23 @@ jobs:
           async function waitText(text, timeout = 120000) {
             console.log('aguardando texto', text);
             try {
-              await page.waitForFunction(t => document.body.innerText.includes(t), { timeout }, text);
+              await page.waitForFunction(t => document.body.innerText.toUpperCase().includes(t.toUpperCase()), { timeout }, text);
             } catch (e) { await dump(); throw e; }
           }
           async function clickText(text, exact = false, timeout = 120000) {
             console.log('clicando', text);
             try {
               await page.waitForFunction((t, e) => [...document.querySelectorAll('button, a, [role="button"], div, span, li')].some(el => {
-                const s = (el.innerText || '').trim();
+                const s = (el.innerText || '').trim().toUpperCase();
                 const r = el.getBoundingClientRect();
-                return r.width > 0 && r.height > 0 && (e ? s === t : s.includes(t));
+                return r.width > 0 && r.height > 0 && (e ? s === t.toUpperCase() : s.includes(t.toUpperCase()));
               }), { timeout }, text, exact);
             } catch (e) { await dump(); throw e; }
             const point = await page.evaluate((t, e) => {
               const els = [...document.querySelectorAll('button, a, [role="button"], div, span, li')].filter(el => {
-                const s = (el.innerText || '').trim();
+                const s = (el.innerText || '').trim().toUpperCase();
                 const r = el.getBoundingClientRect();
-                return r.width > 0 && r.height > 0 && (e ? s === t : s.includes(t));
+                return r.width > 0 && r.height > 0 && (e ? s === t.toUpperCase() : s.includes(t.toUpperCase()));
               });
               els.sort((a, b) => (a.innerText || '').length - (b.innerText || '').length);
               els[0].scrollIntoView({ block: 'center' });
