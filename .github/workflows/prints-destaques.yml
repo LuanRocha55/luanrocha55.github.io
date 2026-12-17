@@ -83,16 +83,13 @@ jobs:
           await sleep(2000);
           await clickText('NOVO JOGO');
           await page.waitForSelector('input', { timeout: 60000 });
-          await dump();
           await page.evaluate(() => {
             const input = [...document.querySelectorAll('input')].find(i => i.getBoundingClientRect().width > 0 && i.type !== 'checkbox');
             input.focus();
             document.execCommand('selectAll', false, null);
           });
           await page.keyboard.type('Luan Rocha');
-          const nome = await page.evaluate(() => [...document.querySelectorAll('input')].map(i => i.value));
-          console.log('inputs', nome);
-          await clickText('Próximo');
+          await clickText('PRÓXIMO PASSO');
           await waitText('modalidade', 60000);
           await clickText('MASCULINO');
           await clickText('Brasileirão Série A');
