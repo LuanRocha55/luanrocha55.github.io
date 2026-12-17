@@ -97,7 +97,7 @@ jobs:
           await waitText('Jogar', 180000);
           await sleep(1500);
           await clickText('Jogar');
-          await waitText('Pré-jogo', 60000);
+          await waitText('Começar partida', 60000);
           await sleep(1500);
           await shot('corner-pre-jogo.webp');
           await clickText('Começar partida');
