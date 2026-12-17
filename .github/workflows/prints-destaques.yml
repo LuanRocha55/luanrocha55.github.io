@@ -103,18 +103,18 @@ jobs:
           await clickText('Começar partida');
           await waitText('Apito Inicial', 60000);
           try {
-            await clickText('BANCO', true, 30000);
-            await waitText('Banco e substituições', 30000);
+            await clickText('Ver o banco', false, 30000);
+            await sleep(1500);
             await sleep(1200);
             await shot('corner-banco.webp');
-            await clickText('Voltar ao jogo');
+            await clickText('Voltar', false, 10000);
           } catch (e) { console.log('banco nao capturado', e.message); }
           await clickText('6x', true);
           await clickText('Apito Inicial');
           await sleep(16000);
           await shot('corner-partida.webp');
           try {
-            await clickText('Rolar Bola', false, 300000);
+            await clickText('Rolar a Bola', false, 300000);
             await clickText('Finalizar', true, 300000);
             await waitText('FIM DE PARTIDA', 60000);
             await sleep(1500);
@@ -127,6 +127,6 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/thove-studio.webp assets/thove-formatos.webp assets/corner-pre-jogo.webp assets/corner-partida.webp assets/corner-banco.webp assets/corner-pos-jogo.webp
+          git add assets/
           git diff --cached --quiet || git commit -m 'chore: atualizar prints dos destaques (Thove e Corner)'
           git push
