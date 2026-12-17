@@ -94,7 +94,7 @@ jobs:
           await clickText('MASCULINO');
           await clickText('Brasileirão Série A');
           await clickText('Vasco da Gama');
-          await waitText('PRÓXIMA PARTIDA', 180000);
+          await waitText('Jogar ·', 180000);
           await sleep(1500);
           await clickText('Jogar ·');
           await waitText('Pré-jogo', 60000);
