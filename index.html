@@ -395,6 +395,25 @@
   .proj-index { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; }
   .proj-index a { border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; color: var(--ink); text-decoration: none; font-size: 15px; }
   .proj-index a:hover { background: var(--ink); color: var(--paper); }
+/* Projetos: destaques grandes e faixa compacta de experimentos */
+.proj-group { grid-column: 1 / -1; margin: clamp(56px, 7vw, 88px) 0 0; font-stretch: 112%; font-weight: 750; font-size: 24px; line-height: 1.1; }
+.proj-group--first { margin: 28px 0 24px; }
+.proj-sub { grid-column: 1 / -1; margin: 36px 0 0; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--margin-guide); }
+.mini { border: 1px solid var(--ink); padding: clamp(16px, 2vw, 24px); background: var(--paper); margin-top: var(--gap); }
+.mini--half { grid-column: span 6; }
+.mini--third { grid-column: span 4; }
+.mini figure { margin: 0 0 16px; overflow: hidden; }
+.mini figure img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); }
+html[data-theme="dark"] .mini figure img { border-color: #3a3e48; }
+.mini .stack-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mini h3 { margin: 0 0 8px; font-stretch: 112%; font-weight: 750; font-size: 22px; line-height: 1.1; }
+.mini p { margin: 0 0 12px; color: var(--ink-soft); font-size: 16px; }
+.mini .case { font-size: 15px; }
+.mini .case div { margin-bottom: 8px; }
+.mini .stack { margin-bottom: 14px; font-size: 14px; }
+.mini .btn { font-size: 14px; padding: 7px 12px; }
+@media (max-width: 900px) { .mini--third { grid-column: span 6; } }
+@media (max-width: 640px) { .mini--half, .mini--third { grid-column: 1 / -1; } }
   .voltar-topo { position: fixed; right: 18px; bottom: 18px; z-index: 50; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font-size: 20px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; }
   .voltar-topo.visivel { opacity: 1; pointer-events: auto; }
   @media (max-width: 720px) { .topnav .cv { display: none; } .topnav-in { gap: 12px; } }
@@ -519,8 +538,10 @@
     <section id="projetos" class="grid" aria-labelledby="t-projetos">
       <h2 id="t-projetos">Projetos</h2>
       <nav class="proj-index" aria-label="Índice de projetos">
-        <a href="#projeto-thove">Thove Studio</a><a href="#projeto-corner">Corner</a><a href="#projeto-finrise">FinRise</a><a href="#projeto-prumo">Prumo</a><a href="#projeto-esquadro">Esquadro</a><a href="#projeto-league-assist">League Assist</a><a href="#projeto-copa-2026">Copa 2026</a><a href="#projeto-elfo">Elfo</a><a href="#projeto-maresia-97">Maresia 97</a>
+        <a href="#projeto-thove">Thove Studio</a><a href="#projeto-finrise">FinRise</a><a href="#projeto-corner">Corner</a><a href="#projeto-esquadro">Esquadro</a><a href="#projeto-league-assist">League Assist</a><a href="#projeto-elfo">Elfo</a><a href="#projeto-maresia-97">Maresia 97</a><a href="#projeto-copa-2026">Copa 2026</a>
       </nav>
+
+      <h3 class="proj-group proj-group--first">Destaques</h3>
 
       <article id="projeto-thove" class="feature">
         <figure><div class="stack-shots">
@@ -536,6 +557,28 @@
           </dl>
           <div class="stack">Python, FastAPI, JavaScript, C++</div>
           <p><a class="btn" href="https://thove-studio-demo.vercel.app/">Abrir a demonstração</a></p>
+        </div>
+      </article>
+
+      
+      <article id="projeto-finrise" class="feature phone">
+        <figure><div class="shots">
+          <img src="assets/finrise-painel.webp" width="412" height="915" alt="Painel do FinRise no celular: HP Financeiro 64 de 100 e resumo do mês, com dados fictícios" loading="lazy">
+          <img src="assets/finrise-transacoes.webp" width="412" height="915" alt="Transações do FinRise no celular, com receitas e despesas fictícias" loading="lazy">
+          <img src="assets/finrise-metas.webp" width="412" height="915" alt="Metas do FinRise no celular, com a reserva de emergência fictícia em progresso" loading="lazy">
+        </div></figure>
+        <div class="copy">
+          <h3>FinRise</h3>
+          <dl class="case">
+            <div><dt>Problema</dt><dd>Controlar o próprio dinheiro sem transformar o registro de cada gasto numa tarefa chata que a pessoa abandona na segunda semana.</dd></div>
+            <div><dt>O que construí</dt><dd>App de finanças pessoais gamificado: transações, metas com aportes, dívidas, recompensas e um HP Financeiro que resume a saúde do mês. Escrita sensível protegida por funções no banco, análise por IA e design system próprio com contraste medido.</dd></div>
+            <div><dt>Estado</dt><dd>Publicado com conta de demonstração e dados fictícios; código privado.</dd></div>
+          </dl>
+          <div class="stack">React, TypeScript, Supabase, Capacitor</div>
+          <div class="links">
+            <a class="btn solid" href="https://finrise-gamma.vercel.app/">Abrir a demonstração</a>
+          </div>
+          <p class="private-note">Repositório privado. Mostro o código numa conversa.</p>
         </div>
       </article>
 
@@ -560,38 +603,11 @@
       </article>
 
 
-      <article id="projeto-finrise" class="feature phone">
-        <figure><div class="shots">
-          <img src="assets/finrise-painel.webp" width="412" height="915" alt="Painel do FinRise no celular: HP Financeiro 64 de 100 e resumo do mês, com dados fictícios" loading="lazy">
-          <img src="assets/finrise-transacoes.webp" width="412" height="915" alt="Transações do FinRise no celular, com receitas e despesas fictícias" loading="lazy">
-          <img src="assets/finrise-metas.webp" width="412" height="915" alt="Metas do FinRise no celular, com a reserva de emergência fictícia em progresso" loading="lazy">
-        </div></figure>
-        <div class="copy">
-          <h3>FinRise</h3>
-          <dl class="case">
-            <div><dt>Problema</dt><dd>Controlar o próprio dinheiro sem transformar o registro de cada gasto numa tarefa chata que a pessoa abandona na segunda semana.</dd></div>
-            <div><dt>O que construí</dt><dd>App de finanças pessoais gamificado: transações, metas com aportes, dívidas, recompensas e um HP Financeiro que resume a saúde do mês. Escrita sensível protegida por funções no banco, análise por IA e design system próprio com contraste medido.</dd></div>
-            <div><dt>Estado</dt><dd>Publicado com conta de demonstração e dados fictícios; código privado.</dd></div>
-          </dl>
-          <div class="stack">React, TypeScript, Supabase, Capacitor</div>
-          <div class="links">
-            <a class="btn solid" href="https://finrise-gamma.vercel.app/">Abrir a demonstração</a>
-          </div>
-          <p class="private-note">Repositório privado. Mostro o código numa conversa.</p>
-        </div>
-      </article>
+      <h3 class="proj-group">Outros experimentos</h3>
 
-      <article id="projeto-prumo" class="feature flip">
-        <figure><img src="assets/prumo.webp" width="1400" height="875" alt="Prumo auditando um livro numa folha de caderno: carimbo Reprovado, contagem de 4 bloqueios, 10 avisos e 1 sugestão, e checklist da estrutura obrigatória" loading="lazy"></figure>
-        <div class="copy">
-          <h3>Prumo: um teste de auditoria de livros</h3>
-          <p>Um dos testes que fiz no caminho para o Thove Studio, não um produto final. Nele, o conteudista envia o livro em Word e o Prumo confere estrutura, formatação e tom de voz antes da revisão humana. O resultado sai como um carimbo, com checklist do que falta; erros graves bloqueiam o envio e o resto vira alerta ou dica. Serviu para eu entender até onde a revisão automática podia ir e qual dor ela sanava melhor.</p>
-          <div class="stack">Python, python-docx, Streamlit</div>
-          <p class="private-note">Teste interno: o código não é público.</p>
-        </div>
-      </article>
+      <h4 class="proj-sub">Ferramentas</h4>
 
-      <article id="projeto-esquadro" class="feature">
+      <article id="projeto-esquadro" class="mini mini--half">
         <figure><img src="assets/planejador.webp" width="1400" height="875" alt="Esquadro com a planta de um quarto, cotas das paredes e da mesa de estudo selecionada, e o painel com largura, comprimento e posição" loading="lazy"></figure>
         <div class="copy">
           <h3>Esquadro</h3>
@@ -604,7 +620,7 @@
         </div>
       </article>
 
-      <article id="projeto-league-assist" class="feature flip">
+      <article id="projeto-league-assist" class="mini mini--half">
         <figure><div class="stack-shots">
           <img src="assets/league-assist.webp" width="1400" height="875" alt="Painel do League Assist com relógio da partida, placar, mortes inimigas por rota, renascimento do Dragão, feitiços com ícones e a consulta da campeã Ahri" loading="lazy">
           <img src="assets/league-assist-2.webp" width="1400" height="875" alt="Segunda tela do League Assist, com objetivos e recargas da partida" loading="lazy">
@@ -624,19 +640,9 @@
         </div>
       </article>
 
-      <article id="projeto-copa-2026" class="feature">
-        <figure><img src="assets/copa.webp" width="1400" height="875" alt="Tela do Copa 2026 Collector com código de sincronização, barra de progresso do álbum e figurinhas marcadas e faltantes" loading="lazy"></figure>
-        <div class="copy">
-          <h3>Copa 2026 Collector</h3>
-          <p>Controle do álbum de figurinhas da Copa. Marque o que já tem, ache uma figurinha pelo número e veja o progresso por seleção. Um código de 6 caracteres sincroniza o álbum entre o celular e o computador, sem precisar de login.</p>
-          <div class="stack">JavaScript, Firebase Realtime Database</div>
-          <div class="links">
-            <a class="btn solid" href="https://copa-collector.web.app/">Abrir o app</a>
-          </div>
-        </div>
-      </article>
+      <h4 class="proj-sub">Jogos</h4>
 
-      <article id="projeto-elfo" class="feature flip">
+      <article id="projeto-elfo" class="mini mini--third">
         <figure><img src="assets/elfo.webp" width="1400" height="875" alt="Cena do Elfo: o aprendiz de Ranger e o mentor Beron na floresta à noite, com o painel de vida e vigor e o diálogo de Beron" loading="lazy"></figure>
         <div class="copy">
           <h3>Elfo: A Trilha Sombria</h3>
@@ -648,8 +654,8 @@
           </div>
         </div>
       </article>
-
-      <article id="projeto-maresia-97" class="feature">
+      
+      <article id="projeto-maresia-97" class="mini mini--third">
         <figure><img src="assets/maresia.webp" width="1400" height="754" alt="Menu do jogo Maresia 97 sobre uma rua da cidade em 3D, com personagens e um carro vermelho" loading="lazy"></figure>
         <div class="copy">
           <h3>Maresia 97</h3>
@@ -661,6 +667,18 @@
           </div>
         </div>
       </article>
+      <article id="projeto-copa-2026" class="mini mini--third">
+        <figure><img src="assets/copa.webp" width="1400" height="875" alt="Tela do Copa 2026 Collector com código de sincronização, barra de progresso do álbum e figurinhas marcadas e faltantes" loading="lazy"></figure>
+        <div class="copy">
+          <h3>Copa 2026 Collector</h3>
+          <p>Controle do álbum de figurinhas da Copa. Marque o que já tem, ache uma figurinha pelo número e veja o progresso por seleção. Um código de 6 caracteres sincroniza o álbum entre o celular e o computador, sem precisar de login.</p>
+          <div class="stack">JavaScript, Firebase Realtime Database</div>
+          <div class="links">
+            <a class="btn solid" href="https://copa-collector.web.app/">Abrir o app</a>
+          </div>
+        </div>
+      </article>
+
     </section>
 
     <section id="mais" class="grid" aria-labelledby="t-mais">
