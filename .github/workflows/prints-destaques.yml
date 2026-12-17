@@ -1,0 +1,114 @@
+name: Atualizar prints dos destaques
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capturar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar dependencias de captura
+        run: |
+          npm init -y > /dev/null
+          npm install puppeteer-core sharp --no-audit --no-fund
+      - name: Capturar telas reais das demos e do jogo
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: |
+          cat > capturar.mjs <<'EOF'
+          import puppeteer from 'puppeteer-core';
+          import sharp from 'sharp';
+          const sleep = ms => new Promise(r => setTimeout(r, ms));
+          const browser = await puppeteer.launch({
+            executablePath: process.env.CHROME,
+            args: ['--no-sandbox', '--disable-dev-shm-usage', '--window-size=1440,900']
+          });
+          const page = await browser.newPage();
+          await page.setViewport({ width: 1440, height: 900 });
+          async function shot(name) {
+            await page.evaluate(() => window.scrollTo(0, 0));
+            await sleep(600);
+            const buf = await page.screenshot({ type: 'png' });
+            await sharp(buf).webp({ quality: 82 }).toFile('assets/' + name);
+            console.log('capturado', name);
+          }
+          async function waitText(text, timeout = 120000) {
+            await page.waitForFunction(t => document.body.innerText.includes(t), { timeout }, text);
+          }
+          async function clickText(text, exact = false, timeout = 120000) {
+            await page.waitForFunction((t, e) => [...document.querySelectorAll('button, a')].some(el => {
+              const s = (el.innerText || '').trim();
+              return e ? s === t : s.includes(t);
+            }), { timeout }, text, exact);
+            await page.evaluate((t, e) => {
+              const el = [...document.querySelectorAll('button, a')].find(el => {
+                const s = (el.innerText || '').trim();
+                return e ? s === t : s.includes(t);
+              });
+              el.scrollIntoView({ block: 'center' });
+              el.click();
+            }, text, exact);
+            await sleep(800);
+          }
+          await page.goto('https://thove-studio-demo.vercel.app/#visao-geral', { waitUntil: 'networkidle2', timeout: 90000 });
+          await waitText('Visão geral');
+          await sleep(2000);
+          await shot('thove-studio.webp');
+          await page.goto('https://thove-studio-demo.vercel.app/#formatos', { waitUntil: 'networkidle2', timeout: 90000 });
+          await waitText('Podcast');
+          await sleep(2000);
+          await shot('thove-formatos.webp');
+          await page.goto('https://luanrocha55.github.io/corner-tactical-manager/', { waitUntil: 'networkidle2', timeout: 90000 });
+          await clickText('NOVO JOGO');
+          await page.waitForSelector('input', { timeout: 60000 });
+          await page.evaluate(() => {
+            const input = [...document.querySelectorAll('input')].find(i => i.offsetParent !== null && i.type !== 'checkbox');
+            input.focus();
+            document.execCommand('selectAll', false, null);
+          });
+          await page.keyboard.type('Luan Rocha');
+          await clickText('Próximo', true);
+          await clickText('MASCULINO');
+          await clickText('Brasileirão Série A');
+          await clickText('Vasco da Gama');
+          await waitText('PRÓXIMA PARTIDA', 180000);
+          await sleep(1500);
+          await clickText('Jogar ·');
+          await waitText('Pré-jogo', 60000);
+          await sleep(1500);
+          await shot('corner-pre-jogo.webp');
+          await clickText('Começar partida');
+          await waitText('Apito Inicial', 60000);
+          try {
+            await clickText('BANCO', true, 30000);
+            await waitText('Banco e substituições', 30000);
+            await sleep(1200);
+            await shot('corner-banco.webp');
+            await clickText('Voltar ao jogo');
+          } catch (e) { console.log('banco nao capturado', e.message); }
+          await clickText('6x', true);
+          await clickText('Apito Inicial');
+          await sleep(16000);
+          await shot('corner-partida.webp');
+          try {
+            await clickText('Rolar Bola', false, 300000);
+            await clickText('Finalizar', true, 300000);
+            await waitText('FIM DE PARTIDA', 60000);
+            await sleep(1500);
+            await shot('corner-pos-jogo.webp');
+          } catch (e) { console.log('pos-jogo nao capturado', e.message); }
+          await browser.close();
+          EOF
+          node capturar.mjs
+      - name: Commitar os prints na main
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/thove-studio.webp assets/thove-formatos.webp assets/corner-pre-jogo.webp assets/corner-partida.webp assets/corner-banco.webp assets/corner-pos-jogo.webp
+          git diff --cached --quiet || git commit -m 'chore: atualizar prints dos destaques (Thove e Corner)'
+          git push
