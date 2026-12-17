@@ -90,7 +90,7 @@ jobs:
           });
           await page.keyboard.type('Luan Rocha');
           await clickText('PRÓXIMO PASSO');
-          await waitText('modalidade', 60000);
+          await waitText('MODALIDADE', 60000);
           await clickText('MASCULINO');
           await clickText('Brasileirão Série A');
           await clickText('Vasco da Gama');
