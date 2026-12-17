@@ -115,7 +115,7 @@ jobs:
           await shot('corner-partida.webp');
           try {
             await clickText('Rolar a Bola', false, 300000);
-            await clickText('Finalizar', true, 300000);
+            await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => b.innerText.trim().toUpperCase() === 'FINALIZAR'), { timeout: 300000 }); await page.evaluate(() => [...document.querySelectorAll('button')].find(b => b.innerText.trim().toUpperCase() === 'FINALIZAR').click());
             await waitText('FIM DE PARTIDA', 60000);
             await sleep(1500);
             await shot('corner-pos-jogo.webp');
